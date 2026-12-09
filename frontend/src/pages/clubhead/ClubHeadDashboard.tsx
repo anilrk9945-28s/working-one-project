@@ -124,10 +124,10 @@ export default function ClubHeadDashboard() {
       <div className="space-y-6">
         {msg && (
           <div
-            className={`p-3 rounded-xl text-xs border ${
+            className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#2DD4BF]/15 border-[#2DD4BF]/30 text-[#2DD4BF]'
-                : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
+                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
             }`}
           >
             {msg.text}
@@ -138,30 +138,34 @@ export default function ClubHeadDashboard() {
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs text-white/60 flex justify-between">
-                Total Applicants <Users className="w-4 h-4 text-[#fbcfe8]" />
+              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
+                Total Applicants <Users className="w-4 h-4 text-[#EAAA00]" />
               </div>
-              <div className="font-heading font-bold text-3xl mt-1">{stats.total_applicants}</div>
+              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+                {stats.total_applicants}
+              </div>
             </div>
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs text-white/60 flex justify-between">
-                Open Positions <Briefcase className="w-4 h-4 text-[#2DD4BF]" />
+              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
+                Open Positions <Briefcase className="w-4 h-4 text-[#EAAA00]" />
               </div>
-              <div className="font-heading font-bold text-3xl mt-1 text-[#2DD4BF]">
+              <div className="font-heading font-bold text-3xl mt-1 text-[#3A0F34]">
                 {stats.open_positions}
               </div>
             </div>
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs text-white/60 flex justify-between">
-                Filled Positions <UserCheck className="w-4 h-4 text-[#A78BFA]" />
+              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
+                Filled Positions <UserCheck className="w-4 h-4 text-[#EAAA00]" />
               </div>
-              <div className="font-heading font-bold text-3xl mt-1">{stats.filled_positions}</div>
+              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+                {stats.filled_positions}
+              </div>
             </div>
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs text-white/60">Selected / Shortlisted</div>
-              <div className="font-heading font-bold text-3xl mt-1">
+              <div className="text-xs font-semibold text-[#3A0F34]/70">Selected / Shortlisted</div>
+              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
                 {stats.selected_applications}{' '}
-                <span className="text-sm font-normal text-white/60">
+                <span className="text-sm font-normal text-[#3A0F34]/65">
                   / {stats.shortlisted_applications}
                 </span>
               </div>
@@ -170,7 +174,7 @@ export default function ClubHeadDashboard() {
         )}
 
         {clubs.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-white/65">
+          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/75">
             No club has been assigned to your account yet. Contact an administrator to assign your
             club.
           </div>
@@ -195,7 +199,7 @@ export default function ClubHeadDashboard() {
                         });
                       }
                     }}
-                    className="rounded-xl bg-[#111827] border border-white/15 px-4 py-2 text-sm font-semibold"
+                    className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-4 py-2 text-sm font-bold text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                   >
                     {clubs.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -208,7 +212,7 @@ export default function ClubHeadDashboard() {
 
                 <Link
                   to="/club-head/applicants"
-                  className="px-5 py-2.5 rounded-xl bg-[#fbcfe8] text-[#011d17] font-bold text-xs"
+                  className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
                 >
                   Review Applicants →
                 </Link>
@@ -216,10 +220,14 @@ export default function ClubHeadDashboard() {
 
               {/* Manage Club Details */}
               <form onSubmit={handleSaveClub} className="glass-panel rounded-3xl p-6 space-y-4">
-                <h2 className="font-heading font-bold text-lg">Manage Club Details</h2>
+                <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+                  Manage Club Details
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-white/70 mb-1">Club Status</label>
+                    <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                      Club Status
+                    </label>
                     <select
                       value={clubForm.status}
                       onChange={(e) =>
@@ -228,7 +236,7 @@ export default function ClubHeadDashboard() {
                           status: e.target.value as 'Open' | 'Closed' | 'Filled',
                         })
                       }
-                      className="w-full rounded-xl bg-[#111827] border border-white/10 px-3 py-2 text-sm"
+                      className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                     >
                       <option value="Open">Open</option>
                       <option value="Closed">Closed</option>
@@ -236,18 +244,22 @@ export default function ClubHeadDashboard() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-white/70 mb-1">Meeting Schedule</label>
+                    <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                      Meeting Schedule
+                    </label>
                     <input
                       type="text"
                       value={clubForm.meeting_schedule}
                       onChange={(e) =>
                         setClubForm({ ...clubForm, meeting_schedule: e.target.value })
                       }
-                      className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                      className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-white/70 mb-1">Hours / Week</label>
+                    <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                      Hours / Week
+                    </label>
                     <input
                       type="number"
                       min={1}
@@ -259,12 +271,12 @@ export default function ClubHeadDashboard() {
                           expected_hours_per_week: Number(e.target.value),
                         })
                       }
-                      className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                      className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs text-white/70 mb-1">
+                  <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
                     Club Leader Notification Email
                   </label>
                   <input
@@ -272,20 +284,20 @@ export default function ClubHeadDashboard() {
                     placeholder="leader@college.edu"
                     value={clubForm.leader_email}
                     onChange={(e) => setClubForm({ ...clubForm, leader_email: e.target.value })}
-                    className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                    className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                   />
                 </div>
                 <textarea
                   rows={3}
                   value={clubForm.description}
                   onChange={(e) => setClubForm({ ...clubForm, description: e.target.value })}
-                  className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold text-xs flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl btn-aubergine font-bold text-xs flex items-center gap-1.5"
                 >
-                  <Save className="w-3.5 h-3.5" /> Save Club Details
+                  <Save className="w-3.5 h-3.5 text-[#EAAA00]" /> Save Club Details
                 </button>
               </form>
 
@@ -294,8 +306,8 @@ export default function ClubHeadDashboard() {
                 onSubmit={handleCreatePosition}
                 className="glass-panel rounded-3xl p-6 space-y-4"
               >
-                <h2 className="font-heading font-bold text-lg flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-[#fbcfe8]" /> Create Open Position
+                <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-[#EAAA00]" /> Create Open Position
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <input
@@ -304,7 +316,7 @@ export default function ClubHeadDashboard() {
                     placeholder="Position Title *"
                     value={posForm.title}
                     onChange={(e) => setPosForm({ ...posForm, title: e.target.value })}
-                    className="sm:col-span-2 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                    className="sm:col-span-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                   />
                   <input
                     type="number"
@@ -315,7 +327,7 @@ export default function ClubHeadDashboard() {
                     onChange={(e) =>
                       setPosForm({ ...posForm, total_slots: Number(e.target.value) })
                     }
-                    className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                    className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                   />
                   <input
                     type="date"
@@ -323,7 +335,7 @@ export default function ClubHeadDashboard() {
                     onChange={(e) =>
                       setPosForm({ ...posForm, application_deadline: e.target.value })
                     }
-                    className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                    className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -334,14 +346,14 @@ export default function ClubHeadDashboard() {
                     onChange={(e) =>
                       setPosForm({ ...posForm, required_skills_text: e.target.value })
                     }
-                    className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                    className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                   />
                   <select
                     value={posForm.min_proficiency}
                     onChange={(e) =>
                       setPosForm({ ...posForm, min_proficiency: e.target.value })
                     }
-                    className="rounded-xl bg-[#111827] border border-white/10 px-3 py-2 text-sm"
+                    className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
                   >
                     <option value="Beginner">Min: Beginner</option>
                     <option value="Intermediate">Min: Intermediate</option>
@@ -354,11 +366,11 @@ export default function ClubHeadDashboard() {
                   placeholder="Role responsibilities and expectations..."
                   value={posForm.description}
                   onChange={(e) => setPosForm({ ...posForm, description: e.target.value })}
-                  className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#fbcfe8] text-[#011d17] font-bold text-xs"
+                  className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
                 >
                   Publish Position
                 </button>
@@ -366,19 +378,21 @@ export default function ClubHeadDashboard() {
 
               {/* Existing Positions */}
               <section className="glass-panel rounded-3xl p-6 space-y-3">
-                <h2 className="font-heading font-bold text-lg">Club Positions</h2>
+                <h2 className="font-heading font-bold text-lg text-[#3A0F34]">Club Positions</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {(selectedClub.positions || []).map((pos) => (
                     <div
                       key={pos.id}
-                      className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center justify-between gap-3"
+                      className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between gap-3"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-heading font-bold text-sm">{pos.title}</span>
+                          <span className="font-heading font-bold text-sm text-[#3A0F34]">
+                            {pos.title}
+                          </span>
                           <StatusBadge status={pos.status} />
                         </div>
-                        <div className="text-xs text-white/60 mt-0.5">
+                        <div className="text-xs text-[#3A0F34]/70 mt-0.5">
                           {pos.filled_slots}/{pos.total_slots} filled · Due{' '}
                           {pos.application_deadline || 'Open'}
                         </div>
@@ -386,7 +400,7 @@ export default function ClubHeadDashboard() {
                       <button
                         type="button"
                         onClick={() => togglePositionStatus(pos)}
-                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs"
+                        className="px-3 py-1.5 rounded-xl btn-aubergine text-xs"
                       >
                         {pos.status === 'Open' ? 'Close' : 'Reopen'}
                       </button>

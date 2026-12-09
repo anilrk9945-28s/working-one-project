@@ -67,10 +67,10 @@ export default function StudentCertificatesPage() {
       <div className="space-y-6">
         {msg && (
           <div
-            className={`p-3 rounded-xl text-xs border ${
+            className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#2DD4BF]/15 border-[#2DD4BF]/30 text-[#2DD4BF]'
-                : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
+                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
             }`}
           >
             {msg.text}
@@ -78,51 +78,59 @@ export default function StudentCertificatesPage() {
         )}
 
         <form onSubmit={handleUpload} className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg flex items-center gap-2">
-            <Upload className="w-5 h-5 text-[#fbcfe8]" /> Upload New Certificate
+          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
+            <Upload className="w-5 h-5 text-[#EAAA00]" /> Upload New Certificate
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs text-white/70 mb-1">Certificate Name *</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Certificate Name *
+              </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="AWS Cloud Practitioner"
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Issuing Organization *</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Issuing Organization *
+              </label>
               <input
                 type="text"
                 required
                 value={org}
                 onChange={(e) => setOrg(e.target.value)}
                 placeholder="Coursera / IEEE"
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Related Skill *</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Related Skill *
+              </label>
               <input
                 type="text"
                 required
                 value={relatedSkill}
                 onChange={(e) => setRelatedSkill(e.target.value)}
                 placeholder="Python"
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Issue Date *</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Issue Date *
+              </label>
               <input
                 type="date"
                 required
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
               />
             </div>
           </div>
@@ -132,12 +140,12 @@ export default function StudentCertificatesPage() {
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="text-xs text-white/75 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/15"
+              className="text-xs text-[#3A0F34]/80 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#3A0F34] file:text-[#DDE3E8] hover:file:opacity-90"
             />
             <button
               type="submit"
               disabled={uploading}
-              className="px-5 py-2.5 rounded-xl bg-[#fbcfe8] text-[#011d17] font-bold text-xs"
+              className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
             >
               {uploading ? 'Uploading...' : 'Upload Certificate'}
             </button>
@@ -145,28 +153,30 @@ export default function StudentCertificatesPage() {
         </form>
 
         <section className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#2DD4BF]" /> Uploaded Certificates ({certs.length})
+          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
+            <Award className="w-5 h-5 text-[#EAAA00]" /> Uploaded Certificates ({certs.length})
           </h2>
           {certs.length === 0 ? (
-            <p className="text-xs text-white/55">No certificates uploaded yet.</p>
+            <p className="text-xs text-[#3A0F34]/65">No certificates uploaded yet.</p>
           ) : (
             <div className="space-y-3">
               {certs.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-wrap items-center justify-between gap-4"
+                  className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex flex-wrap items-center justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-heading font-bold text-base">{c.title}</span>
+                      <span className="font-heading font-bold text-base text-[#3A0F34]">
+                        {c.title}
+                      </span>
                       <StatusBadge status={c.verification_status} />
                     </div>
-                    <div className="text-xs text-white/65 mt-1">
+                    <div className="text-xs text-[#3A0F34]/70 mt-1">
                       {c.issuing_organization} · Skill: {c.related_skill} · Issued {c.issue_date}
                     </div>
                     {c.review_notes && (
-                      <div className="text-xs text-[#fbcfe8] mt-1">
+                      <div className="text-xs font-semibold text-[#3A0F34] mt-1">
                         Reviewer note: {c.review_notes}
                       </div>
                     )}
@@ -174,9 +184,9 @@ export default function StudentCertificatesPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewCert(c)}
-                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl btn-aubergine text-xs flex items-center gap-1.5"
                   >
-                    <Eye className="w-3.5 h-3.5" /> View Document
+                    <Eye className="w-3.5 h-3.5 text-[#EAAA00]" /> View Document
                   </button>
                 </div>
               ))}

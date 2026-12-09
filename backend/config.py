@@ -60,6 +60,22 @@ def _clean_env(name: str, default: str = "") -> str:
     return val
 
 
+def parse_bool(value: object, default: bool = False) -> bool:
+    """Strictly parse boolean configuration values without treating 'false' as truthy."""
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    norm = str(value).strip().strip('"').strip("'").lower()
+    if norm in {"1", "true", "yes", "on"}:
+        return True
+    if norm in {"0", "false", "no", "off", ""}:
+        return False
+    return default
+
+
 def _resolve_database_url() -> tuple[str | URL, bool, str | None, bool, bool]:
     explicit = (
         _clean_env("DATABASE_URL")
@@ -210,37 +226,37 @@ class Config:
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
+            "https://working-one-project.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
         ).split(",")
         if origin.strip()
     ]
-    ALLOW_VERCEL_PREVIEWS = os.getenv("ALLOW_VERCEL_PREVIEWS", "true").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    AUTO_INIT_DB = os.getenv(
-        "AUTO_INIT_DB", "true" if os.getenv("VERCEL") else "false"
-    ).strip().lower() in {"1", "true", "yes"}
+    ALLOW_VERCEL_PREVIEWS = parse_bool(_clean_env("ALLOW_VERCEL_PREVIEWS", "true"), default=True)
+    AUTO_INIT_DB = parse_bool(
+        _clean_env("AUTO_INIT_DB", "true" if os.getenv("VERCEL") else "false"),
+        default=bool(os.getenv("VERCEL")),
+    )
 
     UPLOAD_FOLDER = _resolve_upload_folder()
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH_MB", "5")) * 1024 * 1024
     ALLOWED_CERTIFICATE_EXTENSIONS = {"pdf", "jpg", "jpeg", "png"}
 
     # Outbound Email (SMTP)
-    MAIL_SERVER = os.getenv("MAIL_SERVER", "").strip()
-    MAIL_PORT = int(os.getenv("MAIL_PORT", "587") or "587")
-    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").strip().lower() in {"1", "true", "yes"}
-    MAIL_USE_SSL = os.getenv("MAIL_USE_SSL", "false").strip().lower() in {"1", "true", "yes"}
-    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "").strip()
+    MAIL_SERVER = _clean_env("MAIL_SERVER", "")
+    MAIL_PORT = int(_clean_env("MAIL_PORT", "587") or "587")
+    MAIL_USE_TLS = parse_bool(_clean_env("MAIL_USE_TLS", "true"), default=True)
+    MAIL_USE_SSL = parse_bool(_clean_env("MAIL_USE_SSL", "false"), default=False)
+    MAIL_USERNAME = _clean_env("MAIL_USERNAME", "")
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
-    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "").strip()
+    MAIL_FROM = _clean_env("MAIL_FROM", "") or _clean_env("MAIL_DEFAULT_SENDER", "")
+    MAIL_DEFAULT_SENDER = MAIL_FROM
+    MAIL_TEST_MODE = parse_bool(_clean_env("MAIL_TEST_MODE", "false"), default=False)
 
     PROPAGATE_EXCEPTIONS = False
 
 
 class TestConfig(Config):
     TESTING = True
+    AUTO_INIT_DB = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     SQLALCHEMY_ENGINE_OPTIONS = {}
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)

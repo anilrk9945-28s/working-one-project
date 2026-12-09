@@ -78,6 +78,7 @@ def create_app(config_class=Config) -> Flask:
         ), 200
 
     from app.cli import register_cli_commands, seed_catalog_data
+    from app.utils.schema_sync import ensure_schema_columns
 
     register_cli_commands(app)
 
@@ -86,6 +87,7 @@ def create_app(config_class=Config) -> Flask:
         if app.config.get("AUTO_INIT_DB") and not app.extensions.get("cc_db_initialized"):
             try:
                 db.create_all()
+                ensure_schema_columns()
                 seed_catalog_data()
                 app.extensions["cc_db_initialized"] = True
             except Exception:

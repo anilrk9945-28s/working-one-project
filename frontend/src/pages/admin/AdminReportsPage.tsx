@@ -47,43 +47,43 @@ export default function AdminReportsPage() {
     >
       <div className="space-y-8">
         <section className="space-y-3">
-          <h2 className="font-heading font-bold text-xl">Submitted Reports</h2>
+          <h2 className="font-heading font-bold text-xl text-[#3A0F34]">Submitted Reports</h2>
           {reports.length === 0 ? (
-            <div className="glass-panel rounded-2xl p-6 text-xs text-white/60">
+            <div className="glass-panel rounded-2xl p-6 text-xs text-[#3A0F34]/70">
               No reports found.
             </div>
           ) : (
             reports.map((r) => (
-              <div key={r.id} className="glass-panel rounded-2xl p-5 space-y-3 text-xs">
+              <div key={r.id} className="glass-panel rounded-2xl p-5 space-y-3 text-xs text-[#3A0F34]">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-heading font-bold text-base">{r.subject}</div>
-                    <div className="text-white/60">
+                    <div className="font-heading font-bold text-base text-[#3A0F34]">{r.subject}</div>
+                    <div className="text-[#3A0F34]/70">
                       From {r.reporter_name} ({r.reporter_role}) · {r.report_type}
                     </div>
                   </div>
                   <StatusBadge status={r.status} />
                 </div>
-                <p className="text-white/80">{r.description}</p>
-                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-white/10">
+                <p className="text-[#3A0F34]/85">{r.description}</p>
+                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#3A0F34]/12">
                   <input
                     type="text"
                     placeholder="Resolution notes..."
                     value={notes[r.id] || ''}
                     onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
-                    className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2"
+                    className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                   />
                   <button
                     type="button"
                     onClick={() => updateReport(r.id, 'Resolved')}
-                    className="px-4 py-2 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold"
+                    className="px-4 py-2 rounded-xl btn-marigold font-bold"
                   >
                     Resolve
                   </button>
                   <button
                     type="button"
                     onClick={() => updateReport(r.id, 'Dismissed')}
-                    className="px-4 py-2 rounded-xl bg-white/10 text-white/80"
+                    className="px-4 py-2 rounded-xl btn-aubergine font-semibold"
                   >
                     Dismiss
                   </button>
@@ -94,10 +94,10 @@ export default function AdminReportsPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-heading font-bold text-xl">Recent Audit Logs</h2>
+          <h2 className="font-heading font-bold text-xl text-[#3A0F34]">Recent Audit Logs</h2>
           <div className="glass-panel rounded-2xl overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/10 text-white/60">
+            <table className="w-full text-left text-xs text-[#3A0F34]">
+              <thead className="border-b border-[#3A0F34]/15 bg-[#3A0F34] text-[#DDE3E8]">
                 <tr>
                   <th className="p-3">Time</th>
                   <th className="p-3">Actor</th>
@@ -106,18 +106,18 @@ export default function AdminReportsPage() {
                   <th className="p-3">IP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-[#3A0F34]/12">
                 {logs.map((l) => (
                   <tr key={l.id}>
-                    <td className="p-3 text-white/60">
+                    <td className="p-3 text-[#3A0F34]/70">
                       {new Date(l.created_at).toLocaleString()}
                     </td>
-                    <td className="p-3">{l.actor_email || 'System'}</td>
-                    <td className="p-3 text-[#fbcfe8]">{l.action}</td>
+                    <td className="p-3 font-medium">{l.actor_email || 'System'}</td>
+                    <td className="p-3 font-bold text-[#3A0F34]">{l.action}</td>
                     <td className="p-3">
                       {l.target_type} {l.target_id ? `#${l.target_id}` : ''}
                     </td>
-                    <td className="p-3 text-white/50">{l.ip_address}</td>
+                    <td className="p-3 text-[#3A0F34]/65">{l.ip_address}</td>
                   </tr>
                 ))}
               </tbody>

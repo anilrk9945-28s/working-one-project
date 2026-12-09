@@ -201,3 +201,154 @@ class AuditLog(db.Model):
             "ip_address": self.ip_address,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
+
+
+class RecommendationHistory(db.Model):
+    __tablename__ = "recommendation_history"
+
+    id = db.Column(db.Integer, primary_key=True)
+    student_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    profile_snapshot = db.Column(db.JSON, nullable=False, default=dict)
+    top_recommendations = db.Column(db.JSON, nullable=False, default=list)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+
+    student_profile = db.relationship("StudentProfile")
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "student_profile_id": self.student_profile_id,
+            "profile_snapshot": self.profile_snapshot or {},
+            "top_recommendations": self.top_recommendations or [],
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class StudentConnection(db.Model):
+    __tablename__ = "student_connections"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "requester_profile_id", "target_profile_id", name="uq_student_connection_pair"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    requester_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    target_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    status = db.Column(db.String(32), nullable=False, default="Pending", index=True)
+    message = db.Column(db.String(300), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    requester = db.relationship("StudentProfile", foreign_keys=[requester_profile_id])
+    target = db.relationship("StudentProfile", foreign_keys=[target_profile_id])
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "requester_profile_id": self.requester_profile_id,
+            "requester_name": (
+                self.requester.user.full_name
+                if self.requester and self.requester.user
+                else None
+            ),
+            "requester_department": self.requester.department if self.requester else None,
+            "target_profile_id": self.target_profile_id,
+            "target_name": (
+                self.target.user.full_name if self.target and self.target.user else None
+            ),
+            "target_department": self.target.department if self.target else None,
+            "status": self.status,
+            "message": self.message,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class StudentAchievement(db.Model):
+    __tablename__ = "student_achievements"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "student_profile_id", "badge_key", name="uq_student_achievement_badge"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    student_profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    badge_key = db.Column(db.String(60), nullable=False, index=True)
+    title = db.Column(db.String(120), nullable=False)
+    description = db.Column(db.String(255), nullable=False)
+    verification_source = db.Column(db.String(180), nullable=False)
+    earned_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    student_profile = db.relationship("StudentProfile")
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "student_profile_id": self.student_profile_id,
+            "badge_key": self.badge_key,
+            "title": self.title,
+            "description": self.description,
+            "verification_source": self.verification_source,
+            "earned_at": self.earned_at.isoformat() if self.earned_at else None,
+        }
+
+
+class EmailNotificationLog(db.Model):
+    __tablename__ = "email_notification_logs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    opportunity_application_id = db.Column(
+        db.Integer,
+        db.ForeignKey("opportunity_applications.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    recipient_email = db.Column(db.String(191), nullable=False, index=True)
+    recipient_role = db.Column(db.String(32), nullable=False, default="coordinator")
+    category = db.Column(db.String(80), nullable=True)
+    routing_group = db.Column(db.String(40), nullable=True)
+    subject = db.Column(db.String(255), nullable=False)
+    body_text = db.Column(db.Text, nullable=False)
+    reply_to = db.Column(db.String(191), nullable=True)
+    status = db.Column(db.String(32), nullable=False, default="pending", index=True)
+    error_message = db.Column(db.String(300), nullable=True)
+    retry_count = db.Column(db.Integer, nullable=False, default=0)
+    last_attempt_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "opportunity_application_id": self.opportunity_application_id,
+            "recipient_email": self.recipient_email,
+            "recipient_role": self.recipient_role,
+            "category": self.category,
+            "routing_group": self.routing_group,
+            "subject": self.subject,
+            "status": self.status,
+            "error_message": self.error_message,
+            "retry_count": self.retry_count,
+            "last_attempt_at": self.last_attempt_at.isoformat() if self.last_attempt_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }

@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory
 from app.extensions import db
 from app.middleware.auth import get_client_ip, get_current_user, roles_required
 from app.models import Application, Certificate, Club, Skill
+from app.services.achievement_service import sync_student_achievements
 from app.services.audit_service import log_audit
 from app.services.email_service import send_email
 from app.services.notification_service import create_notification, notify_admins
@@ -149,6 +150,8 @@ def review_certificate(cert_id: int):
     cert.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
     if cert.student_profile:
+        if decision == "Verified":
+            sync_student_achievements(cert.student_profile, commit=False)
         create_notification(
             user_id=cert.student_profile.user_id,
             title=f"Certificate {decision}",

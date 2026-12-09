@@ -66,6 +66,12 @@ class StudentProfile(db.Model):
     bio = db.Column(db.Text, nullable=True)
     profile_picture_url = db.Column(db.String(500), nullable=True)
     interests = db.Column(db.JSON, nullable=False, default=list)
+    non_technical_skills = db.Column(db.JSON, nullable=False, default=list)
+    hobbies = db.Column(db.JSON, nullable=False, default=list)
+    career_goals = db.Column(db.Text, nullable=True)
+    preferred_activities = db.Column(db.JSON, nullable=False, default=list)
+    experience_level = db.Column(db.String(40), nullable=False, default="Beginner")
+    privacy_settings = db.Column(db.JSON, nullable=False, default=dict)
     previous_experience = db.Column(db.Text, nullable=True)
     projects = db.Column(db.JSON, nullable=False, default=list)
     github_url = db.Column(db.String(300), nullable=True)
@@ -88,9 +94,24 @@ class StudentProfile(db.Model):
     saved_opportunities = db.relationship(
         "SavedOpportunity", back_populates="student_profile", cascade="all, delete-orphan"
     )
+    opportunity_applications = db.relationship(
+        "OpportunityApplication", back_populates="student_profile", cascade="all, delete-orphan"
+    )
     availabilities = db.relationship(
         "Availability", back_populates="student_profile", cascade="all, delete-orphan"
     )
+
+    def default_privacy(self) -> dict:
+        base = {
+            "show_email": False,
+            "show_phone": False,
+            "show_projects": True,
+            "show_skills": True,
+            "open_to_teams": True,
+        }
+        if isinstance(self.privacy_settings, dict):
+            base.update(self.privacy_settings)
+        return base
 
     def completion_percentage(self) -> int:
         checks = [
@@ -123,6 +144,12 @@ class StudentProfile(db.Model):
             "bio": self.bio,
             "profile_picture_url": self.profile_picture_url,
             "interests": self.interests or [],
+            "non_technical_skills": self.non_technical_skills or [],
+            "hobbies": self.hobbies or [],
+            "career_goals": self.career_goals,
+            "preferred_activities": self.preferred_activities or [],
+            "experience_level": self.experience_level or "Beginner",
+            "privacy_settings": self.default_privacy(),
             "previous_experience": self.previous_experience,
             "projects": self.projects or [],
             "github_url": self.github_url,

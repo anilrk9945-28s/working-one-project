@@ -55,6 +55,7 @@ DEFAULT_CLUBS = [
     {
         "name": "Coding & Open Source Society",
         "category": "Coding",
+        "logo_url": "/images/club_coding_robotics.jpg",
         "description": "Build full-stack web apps, master algorithms, contribute to open source, and ship real campus software products.",
         "activities": ["Weekly Code Jams", "Open Source Sprints", "System Design Talks"],
         "interests": ["Coding", "Web Development", "Open Source", "Algorithms"],
@@ -78,6 +79,7 @@ DEFAULT_CLUBS = [
     {
         "name": "AI & Machine Learning Collective",
         "category": "AI/ML",
+        "logo_url": "/images/event_hackathon_arena.jpg",
         "description": "Explore applied machine learning, computer vision, NLP, and Kaggle research sprints with peer mentors.",
         "activities": ["Paper Reading Circles", "Kaggle Sprints", "ML Model Workshops"],
         "interests": ["Artificial Intelligence", "Machine Learning", "Data Science", "AI/ML"],
@@ -101,6 +103,7 @@ DEFAULT_CLUBS = [
     {
         "name": "Autonomous Robotics Guild",
         "category": "Robotics",
+        "logo_url": "/images/club_coding_robotics.jpg",
         "description": "Design autonomous rovers, drone control systems, PCB prototypes, and compete in national robotics challenges.",
         "activities": ["Hardware Lab Builds", "ROS Simulation Drills", "Rover Trials"],
         "interests": ["Robotics", "Embedded Systems", "IoT", "Hardware"],
@@ -124,6 +127,7 @@ DEFAULT_CLUBS = [
     {
         "name": "Rhythm & Contemporary Dance Troupe",
         "category": "Dance",
+        "logo_url": "/images/club_dance_stage.jpg",
         "description": "Expressive choreography lab covering hip-hop, contemporary, and classical fusion for inter-college festivals.",
         "activities": ["Evening Rehearsals", "Choreography Workshops", "Stage Showcases"],
         "interests": ["Dance", "Performing Arts", "Choreography", "Arts and Culture"],
@@ -144,6 +148,7 @@ DEFAULT_CLUBS = [
     {
         "name": "Campus Acoustic & Synth Ensemble",
         "category": "Music",
+        "logo_url": "/images/club_music_studio.jpg",
         "description": "Collaborate across vocals, acoustic instruments, and live electronic production for campus concerts.",
         "activities": ["Jam Sessions", "Live Mixing Clinics", "Acoustic Nights"],
         "interests": ["Music", "Production", "Vocals", "Arts and Culture"],
@@ -164,6 +169,7 @@ DEFAULT_CLUBS = [
     {
         "name": "LensCraft Photography & Film Club",
         "category": "Photography",
+        "logo_url": "/images/club_photography_arts.jpg",
         "description": "Master street photography, event coverage, color grading, and short documentary filmmaking.",
         "activities": ["Photo Walks", "Lightroom Clinics", "Short Film Sprints"],
         "interests": ["Photography", "Filmmaking", "Visual Arts", "Arts and Culture"],
@@ -184,6 +190,7 @@ DEFAULT_CLUBS = [
     {
         "name": "Founders & Entrepreneurship Cell",
         "category": "Entrepreneurship",
+        "logo_url": "/images/hero_campus_talent.jpg",
         "description": "Turn campus ideas into validated startups with pitch clinics, product sprints, and founder fireside chats.",
         "activities": ["Pitch Nights", "Customer Discovery", "Venture Case Studies"],
         "interests": ["Entrepreneurship", "Startups", "Product Management", "Business"],
@@ -205,9 +212,10 @@ DEFAULT_CLUBS = [
     {
         "name": "Varsity Athletics & Fitness Collective",
         "category": "Sports",
-        "description": "Structured strength conditioning, track sprints, badminton, and inter-university tournament prep.",
+        "logo_url": "/images/hero_campus_talent.jpg",
+        "description": "Structured strength conditioning, track sprints, cricket, football, badminton, and inter-university tournament prep.",
         "activities": ["Morning Conditioning", "Intra-College Leagues", "Nutrition Workshops"],
-        "interests": ["Sports", "Fitness", "Athletics", "Sports and Fitness"],
+        "interests": ["Sports", "Fitness", "Athletics", "Cricket", "Football", "Badminton", "Volleyball", "Sports and Fitness"],
         "department_eligibility": ["All"],
         "academic_eligibility": ["All"],
         "meeting_schedule": "Tue / Thu / Sat 6:30 AM · Main Track",
@@ -222,27 +230,58 @@ DEFAULT_CLUBS = [
             ("Squad Athlete", "Train with varsity squads for regional meets.", ["Athletics & Endurance", "Team Coordination"], "Beginner", 10),
         ],
     },
+    {
+        "name": "Data Science & Analytics Club",
+        "category": "Data Science",
+        "logo_url": "/images/event_hackathon_arena.jpg",
+        "description": "Master Python data pipelines, statistical modeling, SQL analytics, and real-world predictive dashboards.",
+        "activities": ["Datathon Sprints", "BI & Visualization Labs", "Data Case Competitions"],
+        "interests": ["Data Science", "Python", "Machine Learning", "Artificial Intelligence", "Analytics"],
+        "department_eligibility": ["All"],
+        "academic_eligibility": ["All"],
+        "meeting_schedule": "Thursdays 5:00 PM · Analytics Lab 102",
+        "expected_hours_per_week": 4,
+        "is_beginner_friendly": True,
+        "experience_level": "All",
+        "requirements": [
+            ("Python", "Beginner", 1.5, True, ["Python Data Science Handbook"]),
+            ("Data Analysis", "Beginner", 1.5, True, ["Kaggle Pandas & Visualization Track"]),
+            ("Machine Learning", "Beginner", 1.2, False, ["Scikit-Learn User Guide"]),
+            ("SQL", "Beginner", 1.0, False, ["Mode SQL Analytics Track"]),
+        ],
+        "positions": [
+            ("Data Analyst Fellow", "Analyze campus datasets and build interactive dashboards.", ["Python", "Data Analysis", "SQL"], "Beginner", 5),
+            ("ML Analytics Lead", "Mentor teams for national datathons.", ["Python", "Machine Learning"], "Intermediate", 2),
+        ],
+    },
 ]
 
 
 def seed_catalog_data() -> tuple[int, int, int]:
     """Idempotently seed standard campus skills, clubs, positions, and out-of-college opportunities."""
+    existing_skills = {s.name.lower(): s for s in Skill.query.all()}
     skill_map: dict[str, Skill] = {}
     for s_name, s_cat in DEFAULT_SKILLS:
-        skill = Skill.query.filter(Skill.name.ilike(s_name)).first()
+        skill = existing_skills.get(s_name.lower())
         if not skill:
             skill = Skill(name=s_name, slug=slugify(s_name), category=s_cat)
             db.session.add(skill)
             db.session.flush()
+            existing_skills[s_name.lower()] = skill
         skill_map[s_name] = skill
 
+    existing_clubs = {c.name.lower(): c for c in Club.query.all()}
     created_clubs = 0
     for club_def in DEFAULT_CLUBS:
-        club = Club.query.filter(Club.name.ilike(club_def["name"])).first()
-        if not club:
+        club = existing_clubs.get(club_def["name"].lower())
+        if club:
+            if not club.logo_url and club_def.get("logo_url"):
+                club.logo_url = club_def["logo_url"]
+        else:
             club = Club(
                 name=club_def["name"],
                 slug=slugify(club_def["name"]),
+                logo_url=club_def.get("logo_url"),
                 category=club_def["category"],
                 description=club_def["description"],
                 activities=club_def["activities"],
@@ -259,6 +298,7 @@ def seed_catalog_data() -> tuple[int, int, int]:
             )
             db.session.add(club)
             db.session.flush()
+            existing_clubs[club.name.lower()] = club
             created_clubs += 1
 
             for req_name, prof, weight, mandatory, resources in club_def["requirements"]:
@@ -392,13 +432,56 @@ def seed_catalog_data() -> tuple[int, int, int]:
             "location": "Downtown Innovation Hub & Online",
             "days_until": 24,
         },
+        {
+            "title": "National Collegiate Coding & Algorithm Cup",
+            "organizer": "CodeSphere Collegiate League",
+            "category": "Coding competitions",
+            "eligibility": "All college students with programming interest",
+            "description": "Competitive programming, full-stack debugging, and data structures challenge with internship fast-tracks.",
+            "required_skills": ["Python", "JavaScript", "SQL"],
+            "mode": "Online",
+            "location": "Online Judge & Live Leaderboard",
+            "days_until": 10,
+        },
+        {
+            "title": "Inter-University Cricket, Football & Badminton Trophy",
+            "organizer": "Regional Collegiate Sports Council",
+            "category": "Sports competitions",
+            "eligibility": "All college sports squads and student athletes",
+            "description": "Multi-discipline inter-college tournament covering Cricket, Football, Badminton, Basketball, Volleyball, and Track.",
+            "required_skills": ["Athletics & Endurance", "Team Coordination"],
+            "mode": "Offline",
+            "location": "University Sports Complex",
+            "days_until": 15,
+        },
+        {
+            "title": "Generative AI & Production Web Engineering Workshop",
+            "organizer": "OpenDev Mentors Guild",
+            "category": "Workshops",
+            "eligibility": "Beginners & intermediate builders across all years",
+            "description": "Hands-on weekend workshop building full-stack React + Flask AI workflows and deploying to cloud.",
+            "required_skills": ["Python", "React", "Machine Learning"],
+            "mode": "Hybrid",
+            "location": "Innovation Auditorium & Live Stream",
+            "days_until": 7,
+        },
+        {
+            "title": "Campus-to-Career Engineering & Product Accelerator",
+            "organizer": "TechTalent Career Collective",
+            "category": "Career development programmes",
+            "eligibility": "2nd, 3rd & 4th Year students across departments",
+            "description": "Portfolio reviews, mock technical interviews, resume clinics, and career readiness mentorship.",
+            "required_skills": ["Public Speaking", "Git", "Python"],
+            "mode": "Online",
+            "location": "Virtual Career Studio",
+            "days_until": 13,
+        },
     ]
 
+    existing_opps = {o.title.lower(): o for o in Opportunity.query.all()}
     created_opps = 0
     for opp_def in default_opportunities:
-        existing_opp = Opportunity.query.filter(
-            Opportunity.title.ilike(opp_def["title"])
-        ).first()
+        existing_opp = existing_opps.get(opp_def["title"].lower())
         if not existing_opp:
             start_d = date.today() + timedelta(days=opp_def["days_until"])
             db.session.add(

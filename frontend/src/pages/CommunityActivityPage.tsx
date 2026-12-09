@@ -1,10 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, History, Search, Sparkles, UserCheck, Users } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  ExternalLink,
+  Handshake,
+  History,
+  Search,
+  Sparkles,
+  UserCheck,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react';
 import DashboardLayout from '../components/DashboardLayout';
 import Navbar from '../components/Navbar';
 import StatusBadge from '../components/StatusBadge';
-import api from '../services/api';
+import { CardGridSkeleton, ErrorRetryBanner } from '../components/Skeletons';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import api, { cachedGet, getErrorMessage, invalidateApiCache, isCancelError } from '../services/api';
+import { PeerStudent } from '../types';
 
 interface CommunityStats {
   total_registered_students: number;
@@ -46,327 +62,721 @@ interface UserActivityItem {
   preferred_categories: string[];
 }
 
+interface ConnectionItem {
+  id: number;
+  requester_profile_id: number;
+  requester_name?: string;
+  requester_department?: string;
+  target_profile_id: number;
+  target_name?: string;
+  target_department?: string;
+  status: string;
+  message?: string | null;
+}
+
 export default function CommunityActivityPage({ standalone = false }: { standalone?: boolean }) {
+  const { user } = useAuth();
+  const { showToast } = useToast();
+
+  const [tab, setTab] = useState<'peers' | 'team_finder' | 'activity'>('peers');
+
+  // Peers & Team Finder state
+  const [peers, setPeers] = useState<PeerStudent[]>([]);
+  const [teammates, setTeammates] = useState<PeerStudent[]>([]);
+  const [connections, setConnections] = useState<ConnectionItem[]>([]);
+  const [peerSearch, setPeerSearch] = useState('');
+  const [peerSkill, setPeerSkill] = useState('');
+  const [peerDept, setPeerDept] = useState('');
+  const [selectedPeer, setSelectedPeer] = useState<PeerStudent | null>(null);
+  const [connectingId, setConnectingId] = useState<number | null>(null);
+
+  // Activity state
   const [stats, setStats] = useState<CommunityStats | null>(null);
   const [users, setUsers] = useState<UserActivityItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [clubFilter, setClubFilter] = useState('');
   const [skillFilter, setSkillFilter] = useState('');
   const [scope, setScope] = useState<'all' | 'old' | 'new'>('all');
   const [sortBy, setSortBy] = useState<'oldest' | 'recent_login'>('oldest');
 
-  const loadActivity = async () => {
-    setLoading(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPeersAndTeams = useCallback(
+    async (signal?: AbortSignal, force = false) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, string> = {};
+        if (peerSearch.trim()) params.search = peerSearch.trim();
+        if (peerSkill.trim()) params.skill = peerSkill.trim();
+        if (peerDept.trim()) params.department = peerDept.trim();
+
+        const peerData = await cachedGet<{ peers: PeerStudent[] }>('/community/peers', {
+          params,
+          ttlMs: 25_000,
+          signal,
+          force,
+        });
+        setPeers(peerData.peers);
+
+        if (user?.role === 'student') {
+          const [tfData, connData] = await Promise.all([
+            cachedGet<{ teammates: PeerStudent[] }>('/community/team-finder', {
+              params: {
+                desired_skill: peerSkill.trim() || undefined,
+                department: peerDept.trim() || undefined,
+              },
+              ttlMs: 25_000,
+              signal,
+              force,
+            }),
+            cachedGet<{ connections: ConnectionItem[] }>('/community/connections', {
+              ttlMs: 15_000,
+              signal,
+              force,
+            }),
+          ]);
+          setTeammates(tfData.teammates);
+          setConnections(connData.connections);
+        }
+      } catch (err) {
+        if (!isCancelError(err)) {
+          setError(getErrorMessage(err, 'Failed to load student community.'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [peerSearch, peerSkill, peerDept, user?.role]
+  );
+
+  const loadActivity = useCallback(
+    async (signal?: AbortSignal, force = false) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, string> = { scope, sort: sortBy };
+        if (search.trim()) params.search = search.trim();
+        if (clubFilter.trim()) params.club = clubFilter.trim();
+        if (skillFilter.trim()) params.skill = skillFilter.trim();
+        const data = await cachedGet<{
+          stats: CommunityStats;
+          users_activity: UserActivityItem[];
+        }>('/community/activity', { params, ttlMs: 25_000, signal, force });
+        setStats(data.stats);
+        setUsers(data.users_activity);
+      } catch (err) {
+        if (!isCancelError(err)) {
+          setError(getErrorMessage(err, 'Failed to load community activity.'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [scope, sortBy, search, clubFilter, skillFilter]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (tab === 'activity') {
+      loadActivity(controller.signal);
+    } else {
+      loadPeersAndTeams(controller.signal);
+    }
+    return () => controller.abort();
+  }, [tab, loadPeersAndTeams, loadActivity]);
+
+  const handleConnect = async (targetProfileId: number) => {
+    if (!user || user.role !== 'student') {
+      showToast('Please sign in as a student to connect with peers.', 'info');
+      return;
+    }
+    setConnectingId(targetProfileId);
     try {
-      const params: Record<string, string> = { scope, sort: sortBy };
-      if (search.trim()) params.search = search.trim();
-      if (clubFilter.trim()) params.club = clubFilter.trim();
-      if (skillFilter.trim()) params.skill = skillFilter.trim();
-      const res = await api.get<{
-        stats: CommunityStats;
-        users_activity: UserActivityItem[];
-      }>('/community/activity', { params });
-      setStats(res.data.stats);
-      setUsers(res.data.users_activity);
+      await api.post('/community/connect', {
+        target_profile_id: targetProfileId,
+        message: 'Hi! Would love to collaborate on projects or campus clubs.',
+      });
+      invalidateApiCache('/community');
+      await loadPeersAndTeams(undefined, true);
+      showToast('Connection request sent!', 'success');
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
     } finally {
-      setLoading(false);
+      setConnectingId(null);
     }
   };
 
-  useEffect(() => {
-    loadActivity();
-  }, [scope, sortBy]);
+  const handleRespondConnection = async (connId: number, status: 'Accepted' | 'Declined') => {
+    try {
+      await api.patch(`/community/connections/${connId}`, { status });
+      invalidateApiCache('/community');
+      await loadPeersAndTeams(undefined, true);
+      showToast(`Connection ${status.toLowerCase()}!`, 'success');
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    }
+  };
 
-  const content = (
-      <div className="space-y-6">
-        {/* Login Metrics */}
-        {stats && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="glass-panel rounded-2xl p-5 space-y-1">
-              <div className="text-xs text-white/60 flex items-center justify-between">
-                <span>New Users Logged In (24h)</span>
-                <UserCheck className="w-4 h-4 text-[#2DD4BF]" />
-              </div>
-              <div className="font-heading font-bold text-3xl text-[#2DD4BF]">
-                {stats.new_users_logged_in_today}
-              </div>
-              <div className="text-[11px] text-white/55">
-                {stats.new_users_logged_in_total} new users logged in this week
-              </div>
-            </div>
+  const myProfileId = user?.student_profile?.id;
+  const incomingRequests = connections.filter(
+    (c) => c.status === 'Pending' && myProfileId && c.target_profile_id === myProfileId
+  );
 
-            <div className="glass-panel rounded-2xl p-5 space-y-1">
-              <div className="text-xs text-white/60 flex items-center justify-between">
-                <span>Active Logins Today</span>
-                <Clock className="w-4 h-4 text-[#fbcfe8]" />
-              </div>
-              <div className="font-heading font-bold text-3xl text-[#fbcfe8]">
-                {stats.active_logged_in_today}
-              </div>
-              <div className="text-[11px] text-white/55">
-                {stats.new_users_today} joined in last 24h
-              </div>
+  const renderPeerCard = (p: PeerStudent, isTeamFinder = false) => (
+    <article
+      key={`${isTeamFinder ? 'tf' : 'peer'}-${p.user_id}`}
+      className="glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-4"
+    >
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#3A0F34] text-[#EAAA00] font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+              {p.full_name.slice(0, 2).toUpperCase()}
             </div>
+            <div className="min-w-0">
+              <h3 className="font-heading font-bold text-base text-[#3A0F34] truncate">
+                {p.full_name}
+              </h3>
+              <p className="text-xs text-[#3A0F34]/70 truncate">
+                {p.department || 'Department open'} · {p.academic_year || 'Student'}
+              </p>
+            </div>
+          </div>
+          {isTeamFinder && typeof p.team_synergy_score === 'number' && (
+            <span className="px-2.5 py-1 rounded-xl bg-[#EAAA00] text-[#3A0F34] font-bold text-xs shrink-0">
+              {p.team_synergy_score}% Synergy
+            </span>
+          )}
+        </div>
 
-            <div className="glass-panel rounded-2xl p-5 space-y-1">
-              <div className="text-xs text-white/60 flex items-center justify-between">
-                <span>Total Registered Students</span>
-                <Users className="w-4 h-4 text-[#A78BFA]" />
-              </div>
-              <div className="font-heading font-bold text-3xl">
-                {stats.total_registered_students}
-              </div>
-              <div className="text-[11px] text-white/55">
-                {stats.new_users_this_week} joined this week
-              </div>
-            </div>
+        {p.bio && <p className="text-xs text-[#3A0F34]/80 line-clamp-2">{p.bio}</p>}
 
-            <div className="glass-panel rounded-2xl p-5 space-y-1">
-              <div className="text-xs text-white/60 flex items-center justify-between">
-                <span>Total Login History Events</span>
-                <History className="w-4 h-4 text-[#2DD4BF]" />
-              </div>
-              <div className="font-heading font-bold text-3xl">
-                {stats.total_login_sessions}
-              </div>
-              <div className="text-[11px] text-white/55">Recorded across all accounts</div>
-            </div>
+        {isTeamFinder && p.synergy_reason && (
+          <div className="rounded-xl bg-[#EAAA00]/20 border border-[#EAAA00]/50 px-3 py-2 text-[11px] font-medium text-[#3A0F34]">
+            {p.synergy_reason}
           </div>
         )}
 
-        {/* Filter & Scope Controls */}
-        <div className="glass-panel rounded-2xl p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              {[
-                { key: 'all', label: 'All Members' },
-                { key: 'old', label: 'Old / Existing Users' },
-                { key: 'new', label: 'New Users (24h)' },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setScope(tab.key as 'all' | 'old' | 'new')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                    scope === tab.key
-                      ? 'bg-[#fbcfe8] text-[#011d17]'
-                      : 'bg-white/5 text-white/75 hover:bg-white/10'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'oldest' | 'recent_login')}
-              className="rounded-xl bg-[#111827] border border-white/10 px-3 py-1.5 text-xs"
-            >
-              <option value="oldest">Sort: Old / Existing Users First</option>
-              <option value="recent_login">Sort: Most Recent Login</option>
-            </select>
+        <div>
+          <div className="text-[11px] font-semibold text-[#3A0F34]/70 mb-1.5">
+            {isTeamFinder && p.complementary_skills?.length ? 'Complementary Skills' : 'Skills'}
           </div>
+          <div className="flex flex-wrap gap-1.5">
+            {p.skills.length === 0 ? (
+              <span className="text-[11px] text-[#3A0F34]/55">Hidden or none added</span>
+            ) : (
+              p.skills.slice(0, 5).map((sk) => (
+                <span
+                  key={sk.skill_name}
+                  className="px-2 py-0.5 rounded-md bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[11px] font-semibold text-[#3A0F34]"
+                >
+                  {sk.skill_name}
+                </span>
+              ))
+            )}
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-2.5" />
+        {p.interests.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {p.interests.slice(0, 3).map((i) => (
+              <span
+                key={i}
+                className="px-2 py-0.5 rounded-md bg-[#3A0F34] text-[#DDE3E8] text-[10px] font-medium"
+              >
+                {i}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="pt-3 border-t border-[#3A0F34]/12 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedPeer(p)}
+          className="flex-1 py-2 px-3 rounded-xl border border-[#3A0F34]/20 bg-white/70 hover:border-[#EAAA00] text-xs font-semibold text-[#3A0F34] transition"
+        >
+          View Portfolio
+        </button>
+
+        {user?.role === 'student' && p.student_profile_id && (
+          p.connection_status === 'Accepted' ? (
+            <span className="px-3 py-2 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-semibold inline-flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Connected
+            </span>
+          ) : p.connection_status === 'Sent' ? (
+            <span className="px-3 py-2 rounded-xl bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[#3A0F34]/75 text-xs font-medium">
+              Requested
+            </span>
+          ) : p.connection_status === 'Incoming' && p.connection_id ? (
+            <button
+              type="button"
+              onClick={() => handleRespondConnection(p.connection_id!, 'Accepted')}
+              className="px-3 py-2 rounded-xl btn-marigold text-xs"
+            >
+              Accept
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={connectingId === p.student_profile_id}
+              onClick={() => handleConnect(p.student_profile_id!)}
+              className="px-3.5 py-2 rounded-xl btn-marigold text-xs inline-flex items-center gap-1"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{connectingId === p.student_profile_id ? 'Sending...' : 'Connect'}</span>
+            </button>
+          )
+        )}
+      </div>
+    </article>
+  );
+
+  const content = (
+    <div className="space-y-6">
+      {/* Incoming Connection Requests */}
+      {incomingRequests.length > 0 && (
+        <div className="glass-panel rounded-2xl p-4 border-[#EAAA00]/60 space-y-3">
+          <div className="text-xs font-bold text-[#3A0F34] flex items-center gap-1.5">
+            <Handshake className="w-4 h-4 text-[#EAAA00]" /> Pending Teammate Connection Requests (
+            {incomingRequests.length})
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {incomingRequests.map((req) => (
+              <div
+                key={req.id}
+                className="rounded-xl bg-white/75 border border-[#3A0F34]/15 px-3.5 py-2.5 flex items-center gap-3 text-xs"
+              >
+                <div>
+                  <span className="font-bold text-[#3A0F34]">{req.requester_name}</span>
+                  <span className="text-[#3A0F34]/65 ml-1.5">({req.requester_department || 'Student'})</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRespondConnection(req.id, 'Accepted')}
+                  className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] font-bold hover:opacity-90"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRespondConnection(req.id, 'Declined')}
+                  className="px-2.5 py-1 rounded-lg bg-[#3A0F34] text-[#DDE3E8] hover:opacity-90"
+                >
+                  Decline
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Mode Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { key: 'peers', label: 'Discover Students', icon: Users },
+          { key: 'team_finder', label: 'Team Finder (Complementary Skills)', icon: Handshake },
+          { key: 'activity', label: 'Peer & Login Activity', icon: History },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key as 'peers' | 'team_finder' | 'activity')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition ${
+                active
+                  ? 'btn-marigold'
+                  : 'glass-panel text-[#3A0F34] hover:border-[#EAAA00]'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* PEERS & TEAM FINDER */}
+      {tab !== 'activity' ? (
+        <>
+          <div className="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="relative sm:col-span-2">
+              <Search className="w-4 h-4 text-[#3A0F34]/50 absolute left-3 top-2.5" />
               <input
                 type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && loadActivity()}
-                placeholder="Search name or department..."
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs"
+                value={peerSearch}
+                onChange={(e) => setPeerSearch(e.target.value)}
+                placeholder="Search students by name, bio, or interest..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
               />
             </div>
             <input
               type="text"
-              value={clubFilter}
-              onChange={(e) => setClubFilter(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && loadActivity()}
-              placeholder="Filter by club applied (e.g. Coding, Dance)"
-              className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs"
+              value={peerSkill}
+              onChange={(e) => setPeerSkill(e.target.value)}
+              placeholder={tab === 'team_finder' ? 'Desired skill (e.g. React, UI/UX)' : 'Filter by skill'}
+              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
             />
             <input
               type="text"
-              value={skillFilter}
-              onChange={(e) => setSkillFilter(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && loadActivity()}
-              placeholder="Filter by skill or interest"
-              className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs"
+              value={peerDept}
+              onChange={(e) => setPeerDept(e.target.value)}
+              placeholder="Filter by department (e.g. CSE)"
+              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
             />
-            <button
-              type="button"
-              onClick={loadActivity}
-              className="px-4 py-2 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold text-xs"
-            >
-              Apply Filters
-            </button>
           </div>
-        </div>
 
-        {/* Users List */}
-        {loading ? (
-          <div className="glass-panel rounded-3xl p-8 text-center text-sm text-white/60">
-            Loading login history and member activity...
-          </div>
-        ) : users.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-white/60">
-            No matching users found.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {users.map((u) => (
-              <div key={u.id} className="glass-panel rounded-3xl p-6 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-heading font-bold text-lg">{u.full_name}</h3>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
-                          u.member_type === 'New User'
-                            ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border-[#2DD4BF]/30'
-                            : 'bg-[#A78BFA]/15 text-[#A78BFA] border-[#A78BFA]/30'
-                        }`}
-                      >
-                        {u.member_type}
-                      </span>
-                      {u.is_current_user && (
-                        <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] text-white/70">
-                          You
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-white/60 mt-1">
-                      {u.department || 'Department not set'} · {u.academic_year || 'Year not set'}
-                      {u.college ? ` · ${u.college}` : ''} · Joined{' '}
-                      {u.joined_at ? new Date(u.joined_at).toLocaleDateString() : 'N/A'}
-                    </p>
-                  </div>
-
-                  <div className="text-right text-xs">
-                    <div className="text-[#2DD4BF] font-semibold">
-                      {u.login_count} login{u.login_count === 1 ? '' : 's'}
-                    </div>
-                    <div className="text-white/55">
-                      Last login:{' '}
-                      {u.last_login_at
-                        ? new Date(u.last_login_at).toLocaleString()
-                        : 'Not recorded yet'}
-                    </div>
-                  </div>
+          {error ? (
+            <ErrorRetryBanner message={error} onRetry={() => loadPeersAndTeams(undefined, true)} />
+          ) : loading ? (
+            <CardGridSkeleton count={6} />
+          ) : tab === 'team_finder' ? (
+            user?.role !== 'student' ? (
+              <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
+                <h3 className="font-heading font-bold text-lg text-[#3A0F34]">
+                  Sign In to Match With Complementary Teammates
+                </h3>
+                <p className="text-xs text-[#3A0F34]/75 max-w-md mx-auto">
+                  Team Finder compares your skills against other students to recommend teammates
+                  with complementary strengths (like Web Dev + UI/UX for Python/AI builders).
+                </p>
+                <Link
+                  to="/login"
+                  className="inline-block px-5 py-2.5 rounded-xl btn-marigold text-xs"
+                >
+                  Login to Use Team Finder
+                </Link>
+              </div>
+            ) : teammates.length === 0 ? (
+              <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/75">
+                No complementary teammates matched your current filters yet. Add skills to your
+                profile or broaden filters.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {teammates.map((p) => renderPeerCard(p, true))}
+              </div>
+            )
+          ) : peers.length === 0 ? (
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/75">
+              No students match your current search filters.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {peers.map((p) => renderPeerCard(p, false))}
+            </div>
+          )}
+        </>
+      ) : (
+        /* EXISTING PEER & LOGIN ACTIVITY TAB */
+        <>
+          {stats && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="glass-panel rounded-2xl p-5 space-y-1">
+                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                  <span>New Users Logged In (24h)</span>
+                  <UserCheck className="w-4 h-4 text-[#EAAA00]" />
                 </div>
+                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                  {stats.new_users_logged_in_today}
+                </div>
+                <div className="text-[11px] text-[#3A0F34]/65">
+                  {stats.new_users_logged_in_total} new users logged in this week
+                </div>
+              </div>
+              <div className="glass-panel rounded-2xl p-5 space-y-1">
+                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                  <span>Active Logins Today</span>
+                  <Clock className="w-4 h-4 text-[#EAAA00]" />
+                </div>
+                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                  {stats.active_logged_in_today}
+                </div>
+                <div className="text-[11px] text-[#3A0F34]/65">
+                  {stats.new_users_today} joined in last 24h
+                </div>
+              </div>
+              <div className="glass-panel rounded-2xl p-5 space-y-1">
+                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                  <span>Total Registered Students</span>
+                  <Users className="w-4 h-4 text-[#EAAA00]" />
+                </div>
+                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                  {stats.total_registered_students}
+                </div>
+                <div className="text-[11px] text-[#3A0F34]/65">
+                  {stats.new_users_this_week} joined this week
+                </div>
+              </div>
+              <div className="glass-panel rounded-2xl p-5 space-y-1">
+                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                  <span>Total Login Sessions</span>
+                  <History className="w-4 h-4 text-[#EAAA00]" />
+                </div>
+                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                  {stats.total_login_sessions}
+                </div>
+                <div className="text-[11px] text-[#3A0F34]/65">Recorded across campus accounts</div>
+              </div>
+            </div>
+          )}
 
-                {/* Clubs Applied */}
-                <div className="space-y-1.5">
-                  <div className="text-[11px] uppercase tracking-wider text-white/50">
-                    Clubs Applied ({u.clubs_applied.length})
+          <div className="glass-panel rounded-2xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { key: 'all', label: 'All Members' },
+                  { key: 'old', label: 'Old / Existing Users' },
+                  { key: 'new', label: 'New Users (24h)' },
+                ].map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setScope(t.key as 'all' | 'old' | 'new')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                      scope === t.key
+                        ? 'btn-marigold'
+                        : 'bg-[#3A0F34]/8 text-[#3A0F34] hover:bg-[#3A0F34]/15'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'oldest' | 'recent_login')}
+                className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              >
+                <option value="oldest">Sort: Old / Existing Users First</option>
+                <option value="recent_login">Sort: Most Recent Login</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name or department..."
+                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              />
+              <input
+                type="text"
+                value={clubFilter}
+                onChange={(e) => setClubFilter(e.target.value)}
+                placeholder="Filter by club applied"
+                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              />
+              <input
+                type="text"
+                value={skillFilter}
+                onChange={(e) => setSkillFilter(e.target.value)}
+                placeholder="Filter by skill or interest"
+                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              />
+            </div>
+          </div>
+
+          {error ? (
+            <ErrorRetryBanner message={error} onRetry={() => loadActivity(undefined, true)} />
+          ) : loading ? (
+            <CardGridSkeleton count={3} />
+          ) : users.length === 0 ? (
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
+              No matching users found.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {users.map((u) => (
+                <div key={u.id} className="glass-panel rounded-3xl p-6 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-heading font-bold text-lg text-[#3A0F34]">
+                          {u.full_name}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EAAA00] text-[#3A0F34]">
+                          {u.member_type}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#3A0F34]/70 mt-1">
+                        {u.department || 'Department not set'} · {u.academic_year || 'Year not set'}
+                      </p>
+                    </div>
+                    <div className="text-right text-xs">
+                      <div className="text-[#3A0F34] font-bold">{u.login_count} logins</div>
+                      <div className="text-[#3A0F34]/65">
+                        {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'N/A'}
+                      </div>
+                    </div>
                   </div>
-                  {u.clubs_applied.length === 0 ? (
-                    <p className="text-xs text-white/45">No club applications yet.</p>
-                  ) : (
+                  {u.clubs_applied.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {u.clubs_applied.map((ca) => (
                         <Link
                           key={ca.application_id}
                           to={`/clubs/${ca.club_id}`}
-                          className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#fbcfe8]/40 text-xs flex items-center gap-2"
+                          className="px-3 py-1 rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 text-xs text-[#3A0F34] flex items-center gap-2 hover:border-[#EAAA00]"
                         >
-                          <span className="font-semibold text-white">{ca.club_name}</span>
-                          <span className="text-white/60">({ca.position_title})</span>
+                          <span className="font-semibold">{ca.club_name}</span>
                           <StatusBadge status={ca.status} />
                         </Link>
                       ))}
                     </div>
                   )}
                 </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
-                {/* Skills & Interests */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] uppercase tracking-wider text-white/50">
-                      Registered Skills
-                    </div>
-                    {u.skills.length === 0 ? (
-                      <p className="text-white/45">No skills listed yet.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {u.skills.map((sk) => (
-                          <span
-                            key={sk.skill_name}
-                            className="px-2.5 py-1 rounded-lg bg-[#2DD4BF]/10 border border-[#2DD4BF]/25 text-[#2DD4BF]"
+      {/* Portfolio Modal */}
+      {selectedPeer && (
+        <div className="fixed inset-0 z-50 bg-[#3A0F34]/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-xl rounded-3xl bg-[#3A0F34] text-[#DDE3E8] border border-[#EAAA00]/45 p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-heading font-bold text-xl text-[#DDE3E8]">
+                  {selectedPeer.full_name}
+                </h3>
+                <p className="text-xs text-[#DDE3E8]/75">
+                  {selectedPeer.department || 'Student'} · {selectedPeer.academic_year || 'Campus'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedPeer(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-[#EAAA00] hover:text-[#3A0F34] text-[#DDE3E8] transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {selectedPeer.bio && <p className="text-sm text-[#DDE3E8]/90">{selectedPeer.bio}</p>}
+            {selectedPeer.career_goals && (
+              <div className="rounded-xl bg-white/10 border border-white/15 p-3 text-xs text-[#DDE3E8]">
+                <strong className="text-[#EAAA00]">Career Goal: </strong>
+                {selectedPeer.career_goals}
+              </div>
+            )}
+
+            <div>
+              <div className="text-xs font-semibold text-[#EAAA00] mb-2">Skills &amp; Strengths</div>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedPeer.skills.map((s) => (
+                  <span
+                    key={s.skill_name}
+                    className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] font-bold text-xs"
+                  >
+                    {s.skill_name} ({s.proficiency})
+                  </span>
+                ))}
+                {selectedPeer.non_technical_skills.map((ns) => (
+                  <span
+                    key={ns}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[#DDE3E8] text-xs"
+                  >
+                    {ns}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-[#EAAA00] mb-2">Projects &amp; Portfolio</div>
+              {selectedPeer.projects.length === 0 ? (
+                <p className="text-xs text-[#DDE3E8]/70">
+                  No public projects shared (respecting student privacy settings).
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {selectedPeer.projects.map((proj, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-white/10 border border-white/15 p-3 text-xs space-y-1"
+                    >
+                      <div className="font-semibold text-[#DDE3E8] flex items-center justify-between">
+                        <span>{proj.title}</span>
+                        {proj.link && (
+                          <a
+                            href={proj.link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[#EAAA00] inline-flex items-center gap-1 hover:underline"
                           >
-                            {sk.skill_name} · {sk.proficiency}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] uppercase tracking-wider text-white/50 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#fbcfe8]" /> Interested Domains & Interests
-                    </div>
-                    {u.interests.length === 0 && u.preferred_categories.length === 0 ? (
-                      <p className="text-white/45">No interests listed yet.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {Array.from(new Set([...u.preferred_categories, ...u.interests])).map(
-                          (item) => (
-                            <span
-                              key={item}
-                              className="px-2.5 py-1 rounded-lg bg-[#fbcfe8]/10 border border-[#fbcfe8]/25 text-[#fbcfe8]"
-                            >
-                              {item}
-                            </span>
-                          )
+                            Link <ExternalLink className="w-3 h-3" />
+                          </a>
                         )}
                       </div>
-                    )}
-                  </div>
+                      <p className="text-[#DDE3E8]/80">{proj.description}</p>
+                    </div>
+                  ))}
                 </div>
+              )}
+            </div>
 
-                {/* Recent Login Timestamps */}
-                {u.recent_logins.length > 0 && (
-                  <div className="pt-2 border-t border-white/10">
-                    <div className="text-[11px] uppercase tracking-wider text-white/50 mb-1.5">
-                      Recent Login History
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {u.recent_logins.map((ts, idx) => (
-                        <span
-                          key={`${u.id}-login-${idx}`}
-                          className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[11px] text-white/70"
-                        >
-                          {new Date(ts).toLocaleString()}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+            <div className="flex flex-wrap gap-3 text-xs pt-2 border-t border-white/15">
+              {selectedPeer.github_url && (
+                <a
+                  href={selectedPeer.github_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#EAAA00] hover:underline inline-flex items-center gap-1"
+                >
+                  GitHub <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {selectedPeer.portfolio_url && (
+                <a
+                  href={selectedPeer.portfolio_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#DDE3E8] hover:text-[#EAAA00] underline inline-flex items-center gap-1"
+                >
+                  Portfolio <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {selectedPeer.email && (
+                <a
+                  href={`mailto:${selectedPeer.email}`}
+                  className="text-[#EAAA00] hover:underline"
+                >
+                  {selectedPeer.email}
+                </a>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+    </div>
   );
 
   if (standalone) {
     return (
-      <div className="min-h-screen bg-[#0f1117] text-white">
+      <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-20 space-y-6">
-          <div>
-            <h1 className="font-heading font-bold text-3xl sm:text-4xl">
-              Member Login <span className="text-[#2DD4BF]">History</span> &amp; Club Peers
+        <header className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+          <div className="max-w-7xl mx-auto">
+            <span className="text-xs uppercase tracking-widest text-[#EAAA00] font-semibold">
+              Student Networking &amp; Team Finder
+            </span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1">
+              Campus <span className="text-[#EAAA00]">Community</span> &amp; Teammates
             </h1>
-            <p className="text-sm text-white/65 mt-1">
-              See how many new users logged in, check old members&apos; login history, find friends
-              already in a club, and view their skills &amp; interests.
+            <p className="text-sm text-[#DDE3E8]/80 mt-1.5 max-w-2xl">
+              Discover students across departments, view portfolios, and match with teammates
+              who have complementary skills.
             </p>
           </div>
+        </header>
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6">
           {content}
         </main>
       </div>
@@ -375,8 +785,8 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
 
   return (
     <DashboardLayout
-      title="New User Logins & Peer Activity"
-      subtitle="See how many new users logged in and explore existing members' login history, clubs applied, skills, and interests"
+      title="Student Community & Team Finder"
+      subtitle="Discover peers, match with complementary project teammates, and inspect campus activity"
     >
       {content}
     </DashboardLayout>

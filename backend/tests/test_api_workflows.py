@@ -671,3 +671,543 @@ def test_database_url_ssl_normalization_and_wsgi_entrypoint(monkeypatch):
     docs_res = wsgi_client.get("/api/docs")
     assert docs_res.status_code == 200
     assert "Club Connect REST API" in docs_res.get_json()["name"]
+
+
+def test_opportunity_category_email_routing_duplicate_prevention_and_smtp_honesty(app, client, seeded_entities):
+    admin_token = _login(client, seeded_entities["admin_email"], "AdminPass123!")
+    future = (date.today() + timedelta(days=15)).isoformat()
+
+    # Create a Sports opportunity, a Coding opportunity, and an Unconfigured category opportunity
+    sports_opp = client.post(
+        "/api/opportunities",
+        headers=_auth_header(admin_token),
+        json={
+            "title": "Inter-College Cricket & Badminton Meet",
+            "organizer": "Campus Sports Board",
+            "category": "Cricket",
+            "description": "Regional cricket, football, badminton and volleyball tournament.",
+            "start_date": future,
+            "end_date": future,
+            "registration_deadline": future,
+            "required_skills": ["Athletics & Endurance"],
+            "mode": "Offline",
+            "location": "Main Stadium",
+        },
+    ).get_json()["opportunity"]
+
+    coding_opp = client.post(
+        "/api/opportunities",
+        headers=_auth_header(admin_token),
+        json={
+            "title": "National Web Development & AI/ML Hackathon",
+            "organizer": "DevLeague",
+            "category": "Hackathons",
+            "description": "Full-stack coding and machine learning competition.",
+            "start_date": future,
+            "end_date": future,
+            "registration_deadline": future,
+            "required_skills": ["Python", "React"],
+            "mode": "Online",
+        },
+    ).get_json()["opportunity"]
+
+    other_opp = client.post(
+        "/api/opportunities",
+        headers=_auth_header(admin_token),
+        json={
+            "title": "Campus Potters Guild Showcase",
+            "organizer": "Pottery Collective",
+            "category": "Ceramics",
+            "description": "Handmade pottery exhibition.",
+            "start_date": future,
+            "end_date": future,
+            "registration_deadline": future,
+            "required_skills": [],
+            "mode": "Offline",
+        },
+    ).get_json()["opportunity"]
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Rohan Verma",
+            "email": "rohan@college.edu",
+            "password": "Password123!",
+            "department": "CSE",
+            "academic_year": "2nd Year",
+        },
+    )
+    stu_token = reg.get_json()["access_token"]
+
+    # Apply to Sports -> routes to basavanth677@gmail.com
+    app.config["SENT_TEST_EMAILS"] = []
+    res_sports = client.post(
+        f"/api/opportunities/{sports_opp['id']}/apply",
+        headers=_auth_header(stu_token),
+        json={"notes": "Varsity bowler"},
+    )
+    assert res_sports.status_code == 201
+    s_data = res_sports.get_json()
+    assert s_data["coordinator_email"] == "basavanth677@gmail.com"
+    assert s_data["coordinator_email_sent"] is True
+    assert s_data["routing_group"] == "sports"
+
+    # Clicking Apply a second time prevents duplicate notification!
+    dup_sports = client.post(
+        f"/api/opportunities/{sports_opp['id']}/apply",
+        headers=_auth_header(stu_token),
+    )
+    assert dup_sports.status_code == 409
+    assert dup_sports.get_json()["duplicate_prevented"] is True
+
+    # Apply to Coding -> routes to anilrk9945@gmail.com
+    res_coding = client.post(
+        f"/api/opportunities/{coding_opp['id']}/apply",
+        headers=_auth_header(stu_token),
+    )
+    assert res_coding.status_code == 201
+    c_data = res_coding.get_json()
+    assert c_data["coordinator_email"] == "anilrk9945@gmail.com"
+    assert c_data["coordinator_email_sent"] is True
+    assert c_data["routing_group"] == "coding"
+
+    # Apply to unconfigured category -> reports clear configuration message, does not fake sent=True
+    res_other = client.post(
+        f"/api/opportunities/{other_opp['id']}/apply",
+        headers=_auth_header(stu_token),
+    )
+    assert res_other.status_code == 201
+    o_data = res_other.get_json()
+    assert o_data["coordinator_email"] is None
+    assert o_data["coordinator_email_sent"] is False
+    assert "No coordinator email" in o_data["coordinator_email_status"]
+
+    # Verify non-testing mode without SMTP credentials NEVER falsely reports email_sent=True
+    orig_testing = app.config["TESTING"]
+    try:
+        app.config["TESTING"] = False
+        app.config["MAIL_SERVER"] = ""
+        app.config["MAIL_USERNAME"] = ""
+        app.config["MAIL_PASSWORD"] = ""
+        from app.services.email_service import send_email
+
+        with app.app_context():
+            sent_ok, err_msg = send_email("anilrk9945@gmail.com", "Test", "Body")
+            assert sent_ok is False
+            assert "SMTP credentials are not configured" in err_msg
+    finally:
+        app.config["TESTING"] = orig_testing
+
+    # Admin updates status to Accepted -> triggers student achievement badge
+    opp_app_id = c_data["application"]["id"]
+    upd_status = client.patch(
+        f"/api/opportunities/applications/{opp_app_id}/status",
+        headers=_auth_header(admin_token),
+        json={"status": "Accepted"},
+    )
+    assert upd_status.status_code == 200
+    assert upd_status.get_json()["application"]["status"] == "Accepted"
+
+    hist = client.get("/api/students/history", headers=_auth_header(stu_token))
+    assert hist.status_code == 200
+    h_data = hist.get_json()
+    assert len(h_data["opportunity_applications"]) == 3
+    earned_keys = {b["badge_key"] for b in h_data["achievements"] if b["earned"]}
+    assert "hackathon_participant" in earned_keys
+    assert "first_event_attended" in earned_keys
+
+
+def test_ai_recommendation_matcher_team_finder_and_homepage_bundle(client):
+    from app.cli import seed_catalog_data
+
+    # Seed catalog clubs & skills
+    with client.application.app_context():
+        seed_catalog_data()
+
+    # Register two students with complementary skills
+    s1 = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "AI Student",
+            "email": "ai.student@college.edu",
+            "password": "Password123!",
+            "department": "CSE",
+            "academic_year": "2nd Year",
+        },
+    ).get_json()["access_token"]
+    client.post("/api/students/skills", headers=_auth_header(s1), json={"skill_name": "Python", "proficiency": "Intermediate"})
+    client.post("/api/students/skills", headers=_auth_header(s1), json={"skill_name": "Machine Learning", "proficiency": "Beginner"})
+
+    s2_res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Web Designer",
+            "email": "web.designer@college.edu",
+            "password": "Password123!",
+            "department": "Design & Media",
+            "academic_year": "2nd Year",
+        },
+    ).get_json()
+    s2 = s2_res["access_token"]
+    s2_profile_id = s2_res["user"]["student_profile"]["id"]
+    client.post("/api/students/skills", headers=_auth_header(s2), json={"skill_name": "React", "proficiency": "Intermediate"})
+    client.post("/api/students/skills", headers=_auth_header(s2), json={"skill_name": "UI/UX Design", "proficiency": "Intermediate"})
+
+    # Interactive AI recommendation match for Python, AI, ML
+    match_res = client.post(
+        "/api/recommendations/match",
+        headers=_auth_header(s1),
+        json={
+            "technical_skills": ["Python", "Machine Learning"],
+            "non_technical_skills": ["Team Coordination"],
+            "interests": ["Artificial Intelligence", "Machine Learning", "Coding", "Data Science", "Robotics"],
+            "hobbies": ["Hackathons"],
+            "department": "CSE",
+            "academic_year": "2nd Year",
+            "experience_level": "Intermediate",
+            "career_goals": "Build AI and robotics products",
+            "preferred_activities": ["ML Model Workshops", "Weekly Code Jams"],
+        },
+    )
+    assert match_res.status_code == 200
+    m_data = match_res.get_json()
+    assert m_data["saved_to_history"] is True
+    top_names = [r["club"]["name"] for r in m_data["recommendations"][:5]]
+    assert any("AI" in n for n in top_names)
+    assert any("Coding" in n for n in top_names)
+    assert any("Data Science" in n for n in top_names)
+
+    # Recommendation history saved
+    rec_hist = client.get("/api/recommendations/history", headers=_auth_header(s1))
+    assert rec_hist.status_code == 200
+    assert len(rec_hist.get_json()["history"]) >= 1
+
+    # Team finder finds complementary Web/UIUX peer without exposing hidden email
+    tf_res = client.get("/api/community/team-finder", headers=_auth_header(s1))
+    assert tf_res.status_code == 200
+    teammates = tf_res.get_json()["teammates"]
+    assert any(t["full_name"] == "Web Designer" for t in teammates)
+    web_peer = next(t for t in teammates if t["full_name"] == "Web Designer")
+    assert web_peer["email"] is None
+    assert "React" in web_peer["complementary_skills"]
+
+    # Send & accept connection
+    conn_req = client.post(
+        "/api/community/connect",
+        headers=_auth_header(s1),
+        json={"target_profile_id": s2_profile_id, "message": "Let's team up for the hackathon!"},
+    )
+    assert conn_req.status_code == 201
+    conn_id = conn_req.get_json()["connection"]["id"]
+
+    acc_res = client.patch(
+        f"/api/community/connections/{conn_id}",
+        headers=_auth_header(s2),
+        json={"status": "Accepted"},
+    )
+    assert acc_res.status_code == 200
+
+    # Homepage bundle works in 1 fast call
+    home_res = client.get("/api/public/homepage")
+    assert home_res.status_code == 200
+    home_data = home_res.get_json()
+    assert home_data["stats"]["clubs_count"] >= 9
+    assert len(home_data["popular_clubs"]) >= 8
+    assert len(home_data["upcoming_events"]) >= 1
+
+
+def test_real_smtp_delivery_and_mail_test_mode_boolean_parsing(app, client, seeded_entities, monkeypatch):
+    import smtplib
+    from config import parse_bool
+    from app.services.email_service import verify_smtp_connection
+
+    assert parse_bool("false") is False
+    assert parse_bool("FALSE") is False
+    assert parse_bool("0") is False
+    assert parse_bool("no") is False
+    assert parse_bool("") is False
+    assert parse_bool(False) is False
+    assert parse_bool("true") is True
+    assert parse_bool("1") is True
+    assert parse_bool(True) is True
+
+    received_messages = []
+    smtp_events = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=None):
+            self.host = host
+            self.port = port
+            self.timeout = timeout
+            smtp_events.append(("connect", host, port))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def ehlo(self):
+            smtp_events.append(("ehlo",))
+
+        def starttls(self):
+            smtp_events.append(("starttls",))
+
+        def login(self, user, password):
+            smtp_events.append(("login", user, password))
+
+        def noop(self):
+            smtp_events.append(("noop",))
+
+        def send_message(self, msg):
+            received_messages.append(
+                {
+                    "from": msg["From"],
+                    "to": msg["To"],
+                    "reply_to": msg["Reply-To"],
+                    "subject": msg["Subject"],
+                    "body": msg.get_content(),
+                }
+            )
+            return {}
+
+    monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
+
+    admin_token = _login(client, seeded_entities["admin_email"], "AdminPass123!")
+    future = (date.today() + timedelta(days=10)).isoformat()
+    coding_opp = client.post(
+        "/api/opportunities",
+        headers=_auth_header(admin_token),
+        json={
+            "title": "Real SMTP Coding Challenge",
+            "organizer": "Tech Guild",
+            "category": "Coding competitions",
+            "description": "Live SMTP routing check",
+            "start_date": future,
+            "end_date": future,
+            "registration_deadline": future,
+            "required_skills": ["Python"],
+            "mode": "Online",
+        },
+    ).get_json()["opportunity"]
+
+    stu_token = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Live SMTP Student",
+            "email": "live.student@college.edu",
+            "password": "Password123!",
+            "department": "CSE",
+        },
+    ).get_json()["access_token"]
+
+    orig = {
+        k: app.config.get(k)
+        for k in (
+            "TESTING",
+            "MAIL_TEST_MODE",
+            "MAIL_SERVER",
+            "MAIL_PORT",
+            "MAIL_USE_TLS",
+            "MAIL_USE_SSL",
+            "MAIL_USERNAME",
+            "MAIL_PASSWORD",
+            "MAIL_FROM",
+            "MAIL_DEFAULT_SENDER",
+        )
+    }
+    try:
+        # Test string "false" is NOT treated as True, and SMTP delivery invokes login + send_message
+        app.config["TESTING"] = False
+        app.config["MAIL_TEST_MODE"] = "false"
+        app.config["MAIL_SERVER"] = "smtp.gmail.com"
+        app.config["MAIL_PORT"] = 587
+        app.config["MAIL_USE_TLS"] = True
+        app.config["MAIL_USE_SSL"] = False
+        app.config["MAIL_USERNAME"] = "smtp-sender@college.edu"
+        app.config["MAIL_PASSWORD"] = "abcd efgh ijkl mnop"
+        app.config["MAIL_FROM"] = "Club Connect <smtp-sender@college.edu>"
+        app.config["MAIL_DEFAULT_SENDER"] = app.config["MAIL_FROM"]
+
+        with app.app_context():
+            ok, msg = verify_smtp_connection()
+            assert ok is True, msg
+        assert ("starttls",) in smtp_events
+        assert ("login", "smtp-sender@college.edu", "abcdefghijklmnop") in smtp_events
+
+        res = client.post(
+            f"/api/opportunities/{coding_opp['id']}/apply",
+            headers=_auth_header(stu_token),
+            json={"notes": "Testing real SMTP delivery"},
+        )
+        assert res.status_code == 201
+        data = res.get_json()
+        assert data["mail_test_mode"] is False
+        assert data["delivery_mode"] == "live_smtp"
+        assert data["coordinator_email"] == "anilrk9945@gmail.com"
+        assert data["coordinator_email_sent"] is True
+        assert data["email_sent"] is True
+
+        rcpts_flat = [m["to"] for m in received_messages]
+        assert "anilrk9945@gmail.com" in rcpts_flat
+        assert "live.student@college.edu" in rcpts_flat
+
+        # Verify Admin email-status?verify=true does not expose password
+        status_res = client.get("/api/admin/email-status?verify=true", headers=_auth_header(admin_token))
+        assert status_res.status_code == 200
+        status_json = status_res.get_json()
+        assert status_json["smtp_verified"] is True
+        assert status_json["mail_test_mode"] is False
+        assert "abcdefghijklmnop" not in str(status_json)
+        assert "abcd efgh" not in str(status_json)
+
+        # Now verify MAIL_TEST_MODE="true" blocks live SMTP and reports honest test_mode status
+        app.config["MAIL_TEST_MODE"] = "true"
+        count_before = len(received_messages)
+        sports_opp = client.post(
+            "/api/opportunities",
+            headers=_auth_header(admin_token),
+            json={
+                "title": "Test Mode Sports Cup",
+                "organizer": "Sports Board",
+                "category": "Sports competitions",
+                "description": "Test mode check",
+                "start_date": future,
+                "end_date": future,
+                "registration_deadline": future,
+                "mode": "Offline",
+            },
+        ).get_json()["opportunity"]
+
+        test_mode_res = client.post(
+            f"/api/opportunities/{sports_opp['id']}/apply",
+            headers=_auth_header(stu_token),
+        )
+        assert test_mode_res.status_code == 201
+        tm_data = test_mode_res.get_json()
+        assert tm_data["mail_test_mode"] is True
+        assert tm_data["delivery_mode"] == "test_mode"
+        assert tm_data["coordinator_email"] == "basavanth677@gmail.com"
+        assert tm_data["coordinator_email_sent"] is False
+        assert tm_data["email_sent"] is False
+        assert len(received_messages) == count_before
+    finally:
+        for k, v in orig.items():
+            app.config[k] = v
+
+
+def test_category_first_routing_and_outbox_retry_workflow(app, client, seeded_entities, monkeypatch):
+    import smtplib
+    from app.services.email_service import classify_opportunity_routing_group
+
+    # Structured category must take priority over title keywords
+    assert classify_opportunity_routing_group("Photography", "Campus Sports Photography Contest") == "other"
+    assert classify_opportunity_routing_group("Literature", "Essay on Artificial Intelligence") == "other"
+    assert classify_opportunity_routing_group("Cricket", "Annual College Tournament") == "sports"
+    assert classify_opportunity_routing_group("Web Development", "Campus Portal Sprint") == "coding"
+    assert classify_opportunity_routing_group("Data Science", "Predictive Analytics Cup") == "coding"
+
+    admin_token = _login(client, seeded_entities["admin_email"], "AdminPass123!")
+    future = (date.today() + timedelta(days=12)).isoformat()
+    opp = client.post(
+        "/api/opportunities",
+        headers=_auth_header(admin_token),
+        json={
+            "title": "Athletics & Track Trials",
+            "organizer": "Sports Board",
+            "category": "Athletics",
+            "description": "Track trials",
+            "start_date": future,
+            "end_date": future,
+            "registration_deadline": future,
+            "mode": "Offline",
+        },
+    ).get_json()["opportunity"]
+
+    stu_token = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Retry Tester",
+            "email": "retry.tester@college.edu",
+            "password": "Password123!",
+        },
+    ).get_json()["access_token"]
+
+    # Unauthorized student cannot access admin email diagnostics
+    assert client.get("/api/admin/email-status", headers=_auth_header(stu_token)).status_code == 403
+    assert client.get("/api/admin/email-notifications", headers=_auth_header(stu_token)).status_code == 403
+
+    should_fail = True
+    delivered = []
+
+    class ToggleSMTP:
+        def __init__(self, host, port, timeout=None):
+            if should_fail:
+                raise smtplib.SMTPConnectError(421, "Temporary outage")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def ehlo(self):
+            pass
+
+        def starttls(self):
+            pass
+
+        def login(self, u, p):
+            pass
+
+        def send_message(self, msg):
+            delivered.append(msg["To"])
+            return {}
+
+    monkeypatch.setattr(smtplib, "SMTP", ToggleSMTP)
+    orig = {
+        k: app.config.get(k)
+        for k in ("TESTING", "MAIL_TEST_MODE", "MAIL_SERVER", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM")
+    }
+    try:
+        app.config["TESTING"] = False
+        app.config["MAIL_TEST_MODE"] = False
+        app.config["MAIL_SERVER"] = "smtp.gmail.com"
+        app.config["MAIL_PORT"] = 587
+        app.config["MAIL_USERNAME"] = "sender@college.edu"
+        app.config["MAIL_PASSWORD"] = "app-pass"
+        app.config["MAIL_FROM"] = "Club Connect <sender@college.edu>"
+
+        # Apply during SMTP outage -> application MUST still save, outbox logs 'failed'
+        res = client.post(f"/api/opportunities/{opp['id']}/apply", headers=_auth_header(stu_token))
+        assert res.status_code == 201
+        assert res.get_json()["coordinator_email_sent"] is False
+        assert res.get_json()["has_applied"] is True
+
+        logs_res = client.get("/api/admin/email-notifications?status=failed", headers=_auth_header(admin_token))
+        assert logs_res.status_code == 200
+        failed_logs = logs_res.get_json()["notifications"]
+        coord_log = next(l for l in failed_logs if l["recipient_email"] == "basavanth677@gmail.com")
+
+        # SMTP recovers -> admin retries failed notification
+        should_fail = False
+        retry_res = client.post(
+            f"/api/admin/email-notifications/{coord_log['id']}/retry",
+            headers=_auth_header(admin_token),
+        )
+        assert retry_res.status_code == 200
+        assert retry_res.get_json()["email_sent"] is True
+        assert retry_res.get_json()["notification"]["status"] == "sent"
+        assert "basavanth677@gmail.com" in delivered
+
+        # Retrying an already-sent notification does not duplicate send
+        count_before = len(delivered)
+        repeat_retry = client.post(
+            f"/api/admin/email-notifications/{coord_log['id']}/retry",
+            headers=_auth_header(admin_token),
+        )
+        assert repeat_retry.status_code == 200
+        assert len(delivered) == count_before
+    finally:
+        for k, v in orig.items():
+            app.config[k] = v

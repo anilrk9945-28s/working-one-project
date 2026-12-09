@@ -1,10 +1,13 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
+from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.middleware.auth import get_client_ip, get_current_user, roles_required, user_owns_club
 from app.models import (
     Application,
     Club,
+    ClubHeadProfile,
     ClubPosition,
     ClubRequirement,
     PROFICIENCY_LEVELS,
@@ -15,8 +18,9 @@ from app.services.audit_service import log_audit
 from app.services.club_leader_service import assign_manual_leader_email
 from app.services.email_service import send_email
 from app.services.notification_service import notify_admins
+from app.services.recommendation_service import recommender_engine
 from app.services.skill_gap_service import analyze_skill_gap
-from app.utils.validators import paginate_query, parse_iso_date, slugify
+from app.utils.validators import parse_iso_date, slugify
 
 clubs_bp = Blueprint("clubs", __name__)
 
@@ -25,7 +29,7 @@ def _optional_current_user() -> User | None:
     try:
         verify_jwt_in_request(optional=True)
         ident = get_jwt_identity()
-        return User.query.get(int(ident)) if ident else None
+        return db.session.get(User, int(ident)) if ident else None
     except Exception:
         return None
 
@@ -67,9 +71,13 @@ def _sync_club_requirements(club: Club, requirements_payload: list) -> None:
 @clubs_bp.get("")
 def list_clubs():
     user = _optional_current_user()
-    query = Club.query
+    query = Club.query.options(
+        selectinload(Club.requirements).selectinload(ClubRequirement.skill),
+        selectinload(Club.positions),
+        selectinload(Club.club_head).selectinload(ClubHeadProfile.user),
+    )
 
-    # Public & non-admin users only see Approved clubs (unless club_head viewing their own)
+    # Public & non-admin users only see Approved clubs
     approval_filter = (request.args.get("approval_status") or "").strip()
     if user and user.role == "admin":
         if approval_filter:
@@ -85,7 +93,8 @@ def list_clubs():
     department = (request.args.get("department") or "").strip().lower()
     academic_year = (request.args.get("academic_year") or "").strip().lower()
     skill_filter = (request.args.get("skill") or "").strip().lower()
-    search = (request.args.get("search") or "").strip()
+    search = (request.args.get("search") or "").strip().lower()
+    sort_by = (request.args.get("sort") or "name").strip().lower()
 
     if category:
         query = query.filter(Club.category.ilike(category))
@@ -95,32 +104,75 @@ def list_clubs():
         query = query.filter(Club.experience_level.ilike(experience_level))
     if beginner_friendly in {"true", "1", "yes"}:
         query = query.filter(Club.is_beginner_friendly.is_(True))
-    if search:
-        query = query.filter(
-            (Club.name.ilike(f"%{search}%")) | (Club.description.ilike(f"%{search}%"))
-        )
 
     all_matching = query.order_by(Club.name.asc()).all()
 
-    # Apply JSON/relational filters cleanly in Python for cross-DB (MySQL & SQLite) reliability
     filtered = []
     for club in all_matching:
+        req_names = [r.skill.name.lower() for r in club.requirements if r.skill]
+        if search:
+            haystack = " ".join(
+                [
+                    club.name or "",
+                    club.category or "",
+                    club.description or "",
+                    " ".join(str(a) for a in (club.activities or [])),
+                    " ".join(str(i) for i in (club.interests or [])),
+                    " ".join(req_names),
+                ]
+            ).lower()
+            if search not in haystack:
+                continue
         if department:
             depts = [str(d).lower() for d in (club.department_eligibility or [])]
-            if depts and "all" not in depts and department not in depts:
+            if depts and "all" not in depts and not any(department in d for d in depts):
                 continue
         if academic_year:
             years = [str(y).lower() for y in (club.academic_eligibility or [])]
-            if years and "all" not in years and academic_year not in years:
+            if years and "all" not in years and not any(academic_year in y for y in years):
                 continue
         if skill_filter:
-            req_names = [r.skill.name.lower() for r in club.requirements if r.skill]
             if not any(skill_filter in n for n in req_names):
                 continue
         if available_positions in {"true", "1", "yes"}:
             if not any(p.status == "Open" for p in club.positions):
                 continue
         filtered.append(club)
+
+    app_counts = dict(
+        db.session.query(Application.club_id, func.count(Application.id))
+        .group_by(Application.club_id)
+        .all()
+    )
+
+    relevance_map: dict[int, int] = {}
+    if sort_by == "relevant" and user and user.role == "student" and user.student_profile:
+        for club in filtered:
+            relevance_map[club.id] = recommender_engine.score_club(user.student_profile, club)["match_percentage"]
+        filtered.sort(key=lambda c: (-relevance_map.get(c.id, 0), c.name.lower()))
+    elif sort_by == "popular":
+        filtered.sort(
+            key=lambda c: (
+                -app_counts.get(c.id, 0),
+                -sum(1 for p in c.positions if p.status == "Open"),
+                c.name.lower(),
+            )
+        )
+    elif sort_by == "recent":
+        filtered.sort(
+            key=lambda c: (c.created_at.isoformat() if c.created_at else "", c.id),
+            reverse=True,
+        )
+    elif sort_by == "beginner_friendly":
+        filtered.sort(
+            key=lambda c: (
+                0 if c.is_beginner_friendly else 1,
+                -sum(1 for p in c.positions if p.status == "Open"),
+                c.name.lower(),
+            )
+        )
+    else:
+        filtered.sort(key=lambda c: c.name.lower())
 
     try:
         page = max(1, int(request.args.get("page", 1)))
@@ -134,14 +186,24 @@ def list_clubs():
     start = (page - 1) * per_page
     paged = filtered[start : start + per_page]
 
+    clubs_payload = []
+    for c in paged:
+        item = c.to_dict(include_details=True)
+        item["applications_count"] = int(app_counts.get(c.id, 0))
+        if c.id in relevance_map:
+            item["match_percentage"] = relevance_map[c.id]
+        clubs_payload.append(item)
+
     return jsonify(
         {
-            "clubs": [c.to_dict(include_details=True) for c in paged],
+            "clubs": clubs_payload,
             "pagination": {
                 "page": page,
                 "per_page": per_page,
                 "total": total,
                 "pages": max(1, (total + per_page - 1) // per_page),
+                "has_next": start + per_page < total,
+                "has_prev": page > 1,
             },
         }
     ), 200

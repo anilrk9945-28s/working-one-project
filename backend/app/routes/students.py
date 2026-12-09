@@ -1,15 +1,23 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
+from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.middleware.auth import get_current_user, roles_required
 from app.models import (
+    Application,
     Availability,
+    Certificate,
+    OpportunityApplication,
     PROFICIENCY_LEVELS,
+    RecommendationHistory,
+    SavedOpportunity,
     Skill,
     SkillGapProgress,
     StudentProfile,
     StudentSkill,
     User,
 )
+from app.services.achievement_service import sync_student_achievements
+from app.services.email_service import is_smtp_configured
 from app.services.skill_gap_service import analyze_interest_expert_skill_gaps
 from app.utils.validators import paginate_query, slugify, validate_url
 
@@ -93,6 +101,8 @@ def update_my_profile():
         "previous_experience",
         "github_url",
         "portfolio_url",
+        "career_goals",
+        "experience_level",
     ):
         if text_field in payload:
             val = payload.get(text_field)
@@ -100,6 +110,26 @@ def update_my_profile():
 
     if "interests" in payload and isinstance(payload["interests"], list):
         profile.interests = [str(i).strip() for i in payload["interests"] if str(i).strip()]
+
+    if "non_technical_skills" in payload and isinstance(payload["non_technical_skills"], list):
+        profile.non_technical_skills = [
+            str(s).strip() for s in payload["non_technical_skills"] if str(s).strip()
+        ]
+
+    if "hobbies" in payload and isinstance(payload["hobbies"], list):
+        profile.hobbies = [str(h).strip() for h in payload["hobbies"] if str(h).strip()]
+
+    if "preferred_activities" in payload and isinstance(payload["preferred_activities"], list):
+        profile.preferred_activities = [
+            str(a).strip() for a in payload["preferred_activities"] if str(a).strip()
+        ]
+
+    if "privacy_settings" in payload and isinstance(payload["privacy_settings"], dict):
+        merged_privacy = profile.default_privacy()
+        for k in ("show_email", "show_phone", "show_projects", "show_skills", "open_to_teams"):
+            if k in payload["privacy_settings"]:
+                merged_privacy[k] = bool(payload["privacy_settings"][k])
+        profile.privacy_settings = merged_privacy
 
     if "preferred_categories" in payload and isinstance(payload["preferred_categories"], list):
         profile.preferred_categories = [
@@ -142,11 +172,14 @@ def update_my_profile():
                     )
                 )
 
+    sync_student_achievements(profile, commit=False)
     db.session.commit()
 
-    from app.services.recommendation_service import email_matching_opportunities_to_student
+    email_sent, email_status, match_count = (False, "Skipped automatic digest (SMTP not configured)", 0)
+    if is_smtp_configured() or current_app.config.get("TESTING"):
+        from app.services.recommendation_service import email_matching_opportunities_to_student
 
-    email_sent, email_status, match_count = email_matching_opportunities_to_student(profile, limit=5)
+        email_sent, email_status, match_count = email_matching_opportunities_to_student(profile, limit=5)
     return jsonify(
         {
             "message": "Profile updated successfully",
@@ -258,11 +291,14 @@ def add_or_update_student_skill():
         )
         db.session.add(record)
 
+    sync_student_achievements(profile, commit=False)
     db.session.commit()
 
-    from app.services.recommendation_service import email_matching_opportunities_to_student
+    email_sent, email_status, match_count = (False, "Skipped automatic digest (SMTP not configured)", 0)
+    if is_smtp_configured() or current_app.config.get("TESTING"):
+        from app.services.recommendation_service import email_matching_opportunities_to_student
 
-    email_sent, email_status, match_count = email_matching_opportunities_to_student(profile, limit=5)
+        email_sent, email_status, match_count = email_matching_opportunities_to_student(profile, limit=5)
     return jsonify(
         {
             "message": "Skill saved",
@@ -381,5 +417,73 @@ def reopen_skill_gap(progress_id: int):
         {
             "message": "Skill gap reopened.",
             "skill_gap_report": report,
+        }
+    ), 200
+
+
+@students_bp.get("/achievements")
+@roles_required("student")
+def get_my_achievements():
+    user = get_current_user()
+    profile = user.student_profile
+    badges = sync_student_achievements(profile, commit=True)
+    earned_count = sum(1 for b in badges if b["earned"])
+    return jsonify(
+        {
+            "achievements": badges,
+            "earned_count": earned_count,
+            "total_badges": len(badges),
+        }
+    ), 200
+
+
+@students_bp.get("/history")
+@roles_required("student")
+def get_my_history():
+    user = get_current_user()
+    profile = user.student_profile
+    club_apps = (
+        Application.query.options(
+            selectinload(Application.club),
+            selectinload(Application.position),
+            selectinload(Application.reviews),
+        )
+        .filter_by(student_profile_id=profile.id)
+        .order_by(Application.applied_at.desc())
+        .all()
+    )
+    opp_apps = (
+        OpportunityApplication.query.options(selectinload(OpportunityApplication.opportunity))
+        .filter_by(student_profile_id=profile.id)
+        .order_by(OpportunityApplication.applied_at.desc())
+        .all()
+    )
+    saved_opps = (
+        SavedOpportunity.query.options(selectinload(SavedOpportunity.opportunity))
+        .filter_by(student_profile_id=profile.id)
+        .order_by(SavedOpportunity.created_at.desc())
+        .all()
+    )
+    rec_history = (
+        RecommendationHistory.query.filter_by(student_profile_id=profile.id)
+        .order_by(RecommendationHistory.created_at.desc())
+        .limit(15)
+        .all()
+    )
+    verified_certs = (
+        Certificate.query.filter_by(student_profile_id=profile.id, verification_status="Verified")
+        .order_by(Certificate.issue_date.desc())
+        .all()
+    )
+    achievements = sync_student_achievements(profile, commit=True)
+
+    return jsonify(
+        {
+            "club_applications": [a.to_dict(include_reviews=True) for a in club_apps],
+            "opportunity_applications": [oa.to_dict() for oa in opp_apps],
+            "saved_opportunities": [s.to_dict() for s in saved_opps],
+            "recommendation_history": [r.to_dict() for r in rec_history],
+            "verified_certificates": [c.to_dict() for c in verified_certs],
+            "achievements": achievements,
         }
     ), 200

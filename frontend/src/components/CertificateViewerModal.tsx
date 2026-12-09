@@ -42,12 +42,12 @@ export default function CertificateViewerModal({
   const isPdf = certificate.mime_type?.includes('pdf') || certificate.original_filename.toLowerCase().endsWith('.pdf');
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl rounded-2xl bg-[#111827] border border-white/15 overflow-hidden shadow-2xl">
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+    <div className="fixed inset-0 z-50 bg-[#3A0F34]/75 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="w-full max-w-3xl rounded-2xl bg-[#DDE3E8] text-[#3A0F34] border border-[#3A0F34]/20 overflow-hidden shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#3A0F34]/15 bg-[#3A0F34] text-[#DDE3E8] flex items-center justify-between gap-4">
           <div>
             <h3 className="font-heading font-semibold text-lg">{certificate.title}</h3>
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-[#DDE3E8]/75">
               {certificate.issuing_organization} · {certificate.related_skill}
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function CertificateViewerModal({
               <a
                 href={blobUrl}
                 download={certificate.original_filename}
-                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-[#EAAA00] text-[#3A0F34] font-semibold text-xs flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" /> Download
               </a>
@@ -64,22 +64,22 @@ export default function CertificateViewerModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-white/10 text-white/70"
+              className="p-2 rounded-xl hover:bg-[#DDE3E8]/15 text-[#DDE3E8]"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
-        <div className="p-4 bg-[#0a0a0a] min-h-[380px] flex items-center justify-center">
+        <div className="p-4 bg-[#DDE3E8] min-h-[380px] flex items-center justify-center">
           {error ? (
-            <p className="text-sm text-rose-300">{error}</p>
+            <p className="text-sm text-[#3A0F34] font-semibold">{error}</p>
           ) : !blobUrl ? (
-            <p className="text-sm text-white/60">Loading secure document...</p>
+            <p className="text-sm text-[#3A0F34]/75">Loading secure document...</p>
           ) : isPdf ? (
             <iframe
               src={blobUrl}
               title={certificate.title}
-              className="w-full h-[65vh] rounded-xl border border-white/10"
+              className="w-full h-[65vh] rounded-xl border border-[#3A0F34]/15"
             />
           ) : (
             <img

@@ -9,9 +9,10 @@ from app.models import (
     Club,
     ClubPosition,
 )
+from app.services.achievement_service import sync_student_achievements
 from app.services.audit_service import log_audit
 from app.services.club_leader_service import get_club_leader_email
-from app.services.email_service import send_email
+from app.services.email_service import resolve_coordinator_email, send_email
 from app.services.notification_service import create_notification
 from app.utils.validators import validate_url
 
@@ -106,15 +107,25 @@ def submit_application():
         return jsonify({"error": "Could not submit application"}), 500
 
     leader_email = get_club_leader_email(club)
+    routing_note = "Club coordinator"
+    if not leader_email:
+        resolved_email, _grp, routing_note = resolve_coordinator_email(
+            category=club.category,
+            title=club.name,
+            skills=application.relevant_skills or [],
+            club=club,
+        )
+        leader_email = resolved_email
+
     leader_email_sent = False
-    leader_email_status = "No club leader email set for this club"
+    leader_email_status = routing_note if not leader_email else "No club leader email set for this club"
     if leader_email:
         skills_text = ", ".join(application.relevant_skills or []) or "Not specified"
         leader_email_sent, leader_email_status = send_email(
             leader_email,
             f"New Club Application: {user.full_name} for {position.title} ({club.name})",
             (
-                f"Hello {club.leader_name or 'Club Leader'},\n\n"
+                f"Hello {club.leader_name or 'Club Coordinator'},\n\n"
                 f"A student applied for '{position.title}' in {club.name} on Club Connect:\n\n"
                 f"Student Name: {user.full_name}\n"
                 f"Email: {user.email}\n"
@@ -125,6 +136,7 @@ def submit_application():
                 f"Introduction:\n{application.short_introduction}\n\n"
                 f"Log in to Club Connect to review and shortlist applicants.\n"
             ),
+            reply_to=user.email,
         )
 
     student_email_sent, _ = send_email(
@@ -256,6 +268,8 @@ def update_application_status(app_id: int):
                 position.status = "Open"
 
         app.status = new_status
+        if new_status == "Selected" and app.student_profile:
+            sync_student_achievements(app.student_profile, commit=False)
 
         if user.role in {"club_head", "admin"}:
             db.session.add(

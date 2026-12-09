@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   Bookmark,
   Calendar,
   CheckCircle2,
+  Clock,
   ExternalLink,
+  History,
+  Loader2,
   Mail,
   MapPin,
   RotateCcw,
@@ -12,71 +16,121 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import StatusBadge from '../components/StatusBadge';
+import { CardGridSkeleton, ErrorRetryBanner } from '../components/Skeletons';
 import { useAuth } from '../context/AuthContext';
-import api, { getErrorMessage } from '../services/api';
-import { Opportunity } from '../types';
+import { useToast } from '../context/ToastContext';
+import api, { cachedGet, getErrorMessage, invalidateApiCache, isCancelError } from '../services/api';
+import { Opportunity, OpportunityApplicationItem } from '../types';
 
 const OPP_CATEGORIES = [
-  'Architecture & Stage Design',
-  'Crafts & Design',
+  'Internships',
   'Hackathons',
   'Coding competitions',
-  'AI/ML competitions',
-  'Internships',
+  'Sports competitions',
+  'Sports events',
   'Workshops',
-  'Seminars',
   'Technical events',
   'Cultural events',
-  'Sports events',
+  'Non-technical events',
+  'Career development programmes',
+  'Architecture & Stage Design',
+  'Crafts & Design',
+  'AI/ML competitions',
   'Entrepreneurship competitions',
 ];
 
 export default function PublicOpportunitiesPage() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
+
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [recommended, setRecommended] = useState<Opportunity[]>([]);
+  const [myApps, setMyApps] = useState<OpportunityApplicationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState('');
   const [mode, setMode] = useState('');
-  const [actionMsg, setActionMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [sendingDigest, setSendingDigest] = useState(false);
+  const [deadline, setDeadline] = useState('');
 
-  const loadOpportunities = async (opts?: { s?: string; c?: string; m?: string }) => {
-    setLoading(true);
-    try {
-      const sVal = opts?.s !== undefined ? opts.s : search;
-      const cVal = opts?.c !== undefined ? opts.c : category;
-      const mVal = opts?.m !== undefined ? opts.m : mode;
-      const params: Record<string, string> = {};
-      if (sVal.trim()) params.search = sVal.trim();
-      if (cVal) params.category = cVal;
-      if (mVal) params.mode = mVal;
-      const res = await api.get<{
-        opportunities: Opportunity[];
-        recommended_opportunities?: Opportunity[];
-      }>('/opportunities', { params });
-      setOpportunities(res.data.opportunities);
-      if (res.data.recommended_opportunities) {
-        setRecommended(res.data.recommended_opportunities);
-      }
-    } catch {
-      setOpportunities([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [applyingId, setApplyingId] = useState<number | null>(null);
+  const [sendingDigest, setSendingDigest] = useState(false);
+  const [actionBanner, setActionBanner] = useState<{
+    type: 'ok' | 'warn' | 'err';
+    text: string;
+  } | null>(null);
+  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
 
   useEffect(() => {
-    loadOpportunities();
-  }, [category, mode, user?.id]);
+    const t = window.setTimeout(() => setDebouncedSearch(search), 280);
+    return () => window.clearTimeout(t);
+  }, [search]);
+
+  const loadOpportunities = useCallback(
+    async (signal?: AbortSignal, force = false) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, string> = {};
+        if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+        if (category) params.category = category;
+        if (mode) params.mode = mode;
+        if (deadline) params.deadline = deadline;
+
+        const data = await cachedGet<{
+          opportunities: Opportunity[];
+          recommended_opportunities?: Opportunity[];
+        }>('/opportunities', { params, ttlMs: 30_000, signal, force });
+
+        setOpportunities(data.opportunities);
+        setRecommended(data.recommended_opportunities || []);
+      } catch (err) {
+        if (!isCancelError(err)) {
+          setError(getErrorMessage(err, 'Unable to load opportunities.'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [debouncedSearch, category, mode, deadline]
+  );
+
+  const loadMyApplications = useCallback(
+    async (signal?: AbortSignal) => {
+      if (user?.role !== 'student') {
+        setMyApps([]);
+        return;
+      }
+      try {
+        const data = await cachedGet<{ applications: OpportunityApplicationItem[] }>(
+          '/opportunities/applications/my',
+          { ttlMs: 20_000, signal }
+        );
+        setMyApps(data.applications);
+      } catch {
+        // silent
+      }
+    },
+    [user?.role]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadOpportunities(controller.signal);
+    loadMyApplications(controller.signal);
+    return () => controller.abort();
+  }, [loadOpportunities, loadMyApplications, user?.id]);
 
   const resetFilters = () => {
     setSearch('');
+    setDebouncedSearch('');
     setCategory('');
     setMode('');
-    loadOpportunities({ s: '', c: '', m: '' });
+    setDeadline('');
   };
 
   const toggleSave = async (oppId: number) => {
@@ -85,19 +139,23 @@ export default function PublicOpportunitiesPage() {
       return;
     }
     try {
-      const res = await api.post<{ is_saved: boolean }>(`/opportunities/${oppId}/save`);
+      const res = await api.post<{ is_saved: boolean; message: string }>(
+        `/opportunities/${oppId}/save`
+      );
+      const saved = res.data.is_saved;
       setOpportunities((prev) =>
-        prev.map((o) => (o.id === oppId ? { ...o, is_saved: res.data.is_saved } : o))
+        prev.map((o) => (o.id === oppId ? { ...o, is_saved: saved } : o))
       );
       setRecommended((prev) =>
-        prev.map((o) => (o.id === oppId ? { ...o, is_saved: res.data.is_saved } : o))
+        prev.map((o) => (o.id === oppId ? { ...o, is_saved: saved } : o))
       );
-    } catch {
-      // ignore
+      showToast(saved ? 'Opportunity saved to bookmarks' : 'Removed from saved opportunities', 'info');
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
     }
   };
 
-  const handleRegisterInterest = async (opp: Opportunity) => {
+  const handleApply = async (opp: Opportunity) => {
     if (!user) {
       navigate('/login');
       return;
@@ -106,36 +164,87 @@ export default function PublicOpportunitiesPage() {
       if (opp.registration_link) window.open(opp.registration_link, '_blank', 'noreferrer');
       return;
     }
-    setActionMsg(null);
+    if (opp.has_applied || applyingId === opp.id) {
+      return;
+    }
+
+    setApplyingId(opp.id);
+    setActionBanner(null);
     try {
       const res = await api.post<{
         message: string;
+        application?: OpportunityApplicationItem;
+        coordinator_email?: string | null;
+        coordinator_email_sent?: boolean;
+        coordinator_email_status?: string;
         email_sent?: boolean;
         email_status?: string;
-      }>(`/opportunities/${opp.id}/interest`);
+        mail_test_mode?: boolean;
+      }>(`/opportunities/${opp.id}/apply`);
+
+      invalidateApiCache('/opportunities');
+      const appliedStatus = res.data.application?.status || 'Applied';
       setOpportunities((prev) =>
-        prev.map((o) => (o.id === opp.id ? { ...o, is_saved: true } : o))
+        prev.map((o) =>
+          o.id === opp.id
+            ? { ...o, is_saved: true, has_applied: true, application_status: appliedStatus }
+            : o
+        )
       );
       setRecommended((prev) =>
-        prev.map((o) => (o.id === opp.id ? { ...o, is_saved: true } : o))
+        prev.map((o) =>
+          o.id === opp.id
+            ? { ...o, is_saved: true, has_applied: true, application_status: appliedStatus }
+            : o
+        )
       );
-      const emailNote = res.data.email_sent
-        ? ` Details emailed to ${user.email}.`
-        : res.data.email_status
-        ? ` (${res.data.email_status})`
-        : '';
-      setActionMsg({ type: 'ok', text: `${res.data.message}${emailNote}` });
-      if (opp.registration_link) {
-        window.open(opp.registration_link, '_blank', 'noreferrer');
+      if (res.data.application) {
+        setMyApps((prev) => [res.data.application!, ...prev.filter((a) => a.opportunity_id !== opp.id)]);
       }
+
+      const isTestMode = Boolean(res.data.mail_test_mode);
+      const coordOk = Boolean(res.data.coordinator_email_sent) && !isTestMode;
+      const studentOk = Boolean(res.data.email_sent) && !isTestMode;
+
+      let bannerText = res.data.message;
+      if (isTestMode) {
+        bannerText = `${res.data.message} Email notifications were logged locally only (MAIL_TEST_MODE=true) and NOT sent via live SMTP.`;
+      } else if (coordOk) {
+        bannerText = `${res.data.message} Coordinator email sent to ${res.data.coordinator_email}.${
+          studentOk ? ` Confirmation sent to ${user.email}.` : ''
+        }`;
+      } else {
+        const detail =
+          res.data.coordinator_email_status ||
+          res.data.email_status ||
+          'SMTP delivery did not complete.';
+        bannerText = `${res.data.message} Email NOT sent: ${detail}`;
+      }
+
+      setActionBanner({
+        type: coordOk ? 'ok' : 'warn',
+        text: bannerText,
+      });
+      showToast(
+        coordOk
+          ? `Applied & coordinator notified (${res.data.coordinator_email})`
+          : isTestMode
+          ? 'Application saved (test mode active — live email not sent)'
+          : 'Application saved (SMTP email not sent — check banner)',
+        coordOk ? 'success' : 'info'
+      );
     } catch (err) {
-      setActionMsg({ type: 'err', text: getErrorMessage(err) });
+      const msg = getErrorMessage(err);
+      setActionBanner({ type: 'err', text: msg });
+      showToast(msg, 'error');
+    } finally {
+      setApplyingId(null);
     }
   };
 
   const handleEmailDigest = async () => {
     if (!user) return;
-    setActionMsg(null);
+    setActionBanner(null);
     setSendingDigest(true);
     try {
       const res = await api.post<{
@@ -143,215 +252,325 @@ export default function PublicOpportunitiesPage() {
         email_status: string;
         matched_count: number;
       }>('/opportunities/email-recommendations');
-      setActionMsg({
-        type: res.data.email_sent ? 'ok' : 'err',
+      setActionBanner({
+        type: res.data.email_sent ? 'ok' : 'warn',
         text: res.data.email_sent
-          ? `Sent ${res.data.matched_count} matching out-of-college opportunities to ${user.email}!`
+          ? `Sent ${res.data.matched_count} matching opportunities to ${user.email}!`
           : res.data.email_status,
       });
     } catch (err) {
-      setActionMsg({ type: 'err', text: getErrorMessage(err) });
+      setActionBanner({ type: 'err', text: getErrorMessage(err) });
     } finally {
       setSendingDigest(false);
     }
   };
 
-  const hasFilters = Boolean(search.trim() || category || mode);
+  const hasFilters = Boolean(search.trim() || category || mode || deadline);
 
-  const renderCard = (opp: Opportunity, highlight = false) => (
-    <div
-      key={`${highlight ? 'rec' : 'all'}-${opp.id}`}
-      className={`rounded-2xl bg-[#161b26] border glass-card-hover p-6 flex flex-col justify-between gap-4 ${
-        highlight ? 'border-[#2DD4BF]/35' : 'border-white/10'
-      }`}
-    >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-lg bg-[#2DD4BF]/15 text-[#2DD4BF] text-xs font-semibold">
-              {opp.category}
-            </span>
-            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] text-white/75">
-              Out-of-College
-            </span>
-          </div>
-          {user?.role === 'student' && (
-            <button
-              type="button"
-              onClick={() => toggleSave(opp.id)}
-              className={`p-2 rounded-xl border transition ${
-                opp.is_saved
-                  ? 'bg-[#fbcfe8]/20 border-[#fbcfe8]/50 text-[#fbcfe8]'
-                  : 'border-white/10 text-white/60 hover:text-white'
-              }`}
-              aria-label="Bookmark opportunity"
-            >
-              <Bookmark className="w-4 h-4" fill={opp.is_saved ? 'currentColor' : 'none'} />
-            </button>
-          )}
-        </div>
+  const renderCard = (opp: Opportunity, highlight = false) => {
+    const isApplying = applyingId === opp.id;
+    const isApplied = Boolean(opp.has_applied);
 
-        <h2 className="font-heading font-bold text-xl">{opp.title}</h2>
-        <p className="text-xs text-[#fbcfe8]">{opp.organizer}</p>
-        <p className="text-xs text-white/75 leading-relaxed">{opp.description}</p>
-
-        {opp.matched_reasons && opp.matched_reasons.length > 0 && (
-          <div className="rounded-xl bg-[#2DD4BF]/10 border border-[#2DD4BF]/25 px-3 py-2 text-[11px] text-[#2DD4BF]">
-            Recommended: {opp.matched_reasons.join(' · ')}
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {(opp.required_skills || []).map((sk) => (
-            <span key={sk} className="px-2 py-0.5 rounded bg-white/10 text-[11px]">
-              {sk}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="pt-4 border-t border-white/10 space-y-3 text-xs text-white/70">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-[#A78BFA]" /> {opp.mode}
-            {opp.location ? ` · ${opp.location}` : ''}
-          </span>
-          <span className="flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-[#fbcfe8]" /> Due {opp.registration_deadline}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => handleRegisterInterest(opp)}
-            className="flex-1 py-2 px-3 rounded-xl bg-[#fbcfe8] text-[#011d17] font-bold text-xs flex items-center justify-center gap-1.5 hover:opacity-90"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>
-              {opp.registration_link
-                ? 'Register & Email Me Details'
-                : 'Apply / Email Me Details'}
-            </span>
-          </button>
-          {opp.registration_link && (
-            <a
-              href={opp.registration_link}
-              target="_blank"
-              rel="noreferrer"
-              className="p-2 rounded-xl border border-white/15 text-[#2DD4BF] hover:bg-white/5"
-              title="Open external link"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-[#0f1117] text-white">
-      <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-20 space-y-8">
-        <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="font-heading font-bold text-3xl sm:text-4xl">
-                Out-of-College & Career <span className="text-[#2DD4BF]">Opportunities</span>
-              </h1>
-              <p className="text-sm text-white/65 mt-1">
-                External competitions, internships, architecture & stage craft exhibitions, sports
-                meets, and career events matched to your skills and interests.
-              </p>
+    return (
+      <article
+        key={`${highlight ? 'rec' : 'all'}-${opp.id}`}
+        className={`glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-4 ${
+          highlight ? 'border-[#EAAA00] ring-1 ring-[#EAAA00]/30' : ''
+        }`}
+      >
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] text-xs font-bold">
+                {opp.category}
+              </span>
+              {opp.application_status && <StatusBadge status={opp.application_status} />}
             </div>
             {user?.role === 'student' && (
               <button
                 type="button"
-                onClick={handleEmailDigest}
-                disabled={sendingDigest}
-                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold text-xs flex items-center gap-2 hover:opacity-90 disabled:opacity-50"
+                onClick={() => toggleSave(opp.id)}
+                className={`p-2 rounded-xl border transition ${
+                  opp.is_saved
+                    ? 'bg-[#EAAA00] border-[#EAAA00] text-[#3A0F34]'
+                    : 'border-[#3A0F34]/20 text-[#3A0F34]/70 hover:border-[#EAAA00]'
+                }`}
+                aria-label="Save Opportunity"
+                title={opp.is_saved ? 'Saved' : 'Save Opportunity'}
               >
-                <Mail className="w-4 h-4" />
-                <span>
-                  {sendingDigest ? 'Sending...' : 'Email My Matching Opportunities'}
-                </span>
+                <Bookmark className="w-4 h-4" fill={opp.is_saved ? 'currentColor' : 'none'} />
               </button>
             )}
           </div>
 
-          {actionMsg && (
-            <div
-              className={`p-3.5 rounded-xl text-xs border ${
-                actionMsg.type === 'ok'
-                  ? 'bg-[#2DD4BF]/15 border-[#2DD4BF]/30 text-[#2DD4BF]'
-                  : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
-              }`}
-            >
-              {actionMsg.text}
+          <h2 className="font-heading font-extrabold text-xl text-[#3A0F34] leading-snug">
+            {opp.title}
+          </h2>
+          <p className="text-xs font-bold text-[#3A0F34]/75">{opp.organizer}</p>
+          <p className="text-xs sm:text-sm text-[#3A0F34]/80 leading-relaxed line-clamp-3">
+            {opp.description}
+          </p>
+
+          {opp.matched_reasons && opp.matched_reasons.length > 0 && (
+            <div className="rounded-xl bg-[#3A0F34] text-[#DDE3E8] px-3 py-2 text-[11px]">
+              <span className="text-[#EAAA00] font-bold">Matched for you: </span>
+              {opp.matched_reasons.join(' · ')}
             </div>
           )}
 
-          <div className="rounded-2xl bg-[#161b26] border border-white/10 p-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-white/40 absolute left-3 top-3" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && loadOpportunities()}
-                placeholder="Search external events (e.g. architecture, stage, craft, internship, hackathon)..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm focus:outline-none focus:border-[#2DD4BF]"
-              />
-            </div>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="rounded-xl bg-[#0f1117] border border-white/10 px-3 py-2 text-xs"
-            >
-              <option value="">All Categories</option>
-              {OPP_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <select
-              value={mode}
-              onChange={(e) => setMode(e.target.value)}
-              className="rounded-xl bg-[#0f1117] border border-white/10 px-3 py-2 text-xs"
-            >
-              <option value="">All Modes</option>
-              <option value="Online">Online</option>
-              <option value="Offline">Offline</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
+          <div className="flex flex-wrap gap-1.5">
+            {(opp.required_skills || []).map((sk) => (
+              <span
+                key={sk}
+                className="px-2 py-0.5 rounded-md bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[11px] font-medium text-[#3A0F34]"
+              >
+                {sk}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#3A0F34]/12 space-y-3 text-xs text-[#3A0F34]/80">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
+            <span className="flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-[#3A0F34]" />
+              {opp.mode}
+              {opp.location ? ` · ${opp.location}` : ''}
+            </span>
+            <span className="flex items-center gap-1 font-bold text-[#3A0F34]">
+              <Calendar className="w-3.5 h-3.5 text-[#EAAA00]" /> Due {opp.registration_deadline}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => loadOpportunities()}
-              className="px-4 py-2 rounded-xl bg-[#2DD4BF] text-[#011d17] font-semibold text-xs"
+              disabled={isApplied || isApplying || opp.is_expired}
+              onClick={() => handleApply(opp)}
+              className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+                isApplied
+                  ? 'bg-[#3A0F34] text-[#EAAA00] cursor-default'
+                  : opp.is_expired
+                  ? 'bg-[#3A0F34]/15 text-[#3A0F34]/50 cursor-not-allowed'
+                  : 'btn-marigold'
+              }`}
             >
-              Search
+              {isApplying ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Applying...</span>
+                </>
+              ) : isApplied ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{opp.application_status || 'Applied'}</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Apply Now</span>
+                </>
+              )}
             </button>
+
+            {user?.role === 'student' && (
+              <button
+                type="button"
+                onClick={() => toggleSave(opp.id)}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                  opp.is_saved
+                    ? 'bg-[#3A0F34] border-[#3A0F34] text-[#EAAA00]'
+                    : 'border-[#3A0F34]/25 bg-white/40 text-[#3A0F34] hover:border-[#EAAA00]'
+                }`}
+              >
+                {opp.is_saved ? 'Saved' : 'Save'}
+              </button>
+            )}
+
+            {opp.registration_link && (
+              <a
+                href={opp.registration_link}
+                target="_blank"
+                rel="noreferrer"
+                className="p-2.5 rounded-xl border border-[#3A0F34]/25 text-[#3A0F34] hover:border-[#EAAA00]"
+                title="Open external link"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+      <Navbar />
+
+      <div className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAAA00]/20 border border-[#EAAA00]/50 text-[#EAAA00] text-xs font-bold">
+              Career, Competitions &amp; Events
+            </span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-2">
+              Campus &amp; Career <span className="text-[#EAAA00]">Opportunities</span>
+            </h1>
+            <p className="text-sm text-[#DDE3E8]/80 mt-1 max-w-2xl">
+              Internships, hackathons, coding &amp; sports competitions, workshops, and career
+              programmes with automatic coordinator routing and application tracking.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {user?.role === 'student' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryDrawer((v) => !v)}
+                  className="px-4 py-2.5 rounded-xl border border-[#DDE3E8]/30 bg-[#DDE3E8]/10 hover:border-[#EAAA00] text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <History className="w-3.5 h-3.5 text-[#EAAA00]" />
+                  <span>My Applications ({myApps.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEmailDigest}
+                  disabled={sendingDigest}
+                  className="px-4 py-2.5 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{sendingDigest ? 'Sending...' : 'Email Matches'}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
+        {actionBanner && (
+          <div
+            className={`p-4 rounded-2xl text-xs sm:text-sm border flex items-start gap-2.5 font-medium ${
+              actionBanner.type === 'ok'
+                ? 'bg-[#3A0F34] border-[#EAAA00]/60 text-[#DDE3E8]'
+                : 'glass-panel border-[#EAAA00] text-[#3A0F34]'
+            }`}
+          >
+            <AlertCircle className="w-4 h-4 text-[#EAAA00] shrink-0 mt-0.5" />
+            <span>{actionBanner.text}</span>
+          </div>
+        )}
+
+        {showHistoryDrawer && user?.role === 'student' && (
+          <section className="glass-panel rounded-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading font-bold text-lg flex items-center gap-2 text-[#3A0F34]">
+                <Clock className="w-4 h-4 text-[#EAAA00]" /> My Opportunity Application History
+              </h2>
+              <Link to="/history" className="text-xs font-bold text-[#3A0F34] hover:text-[#EAAA00]">
+                Full History Page →
+              </Link>
+            </div>
+            {myApps.length === 0 ? (
+              <p className="text-xs text-[#3A0F34]/70">
+                You have not applied to any opportunities yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {myApps.map((app) => (
+                  <div
+                    key={app.id}
+                    className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-[#3A0F34] truncate">
+                        {app.opportunity_title}
+                      </div>
+                      <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">
+                        {app.opportunity_category} · Applied{' '}
+                        {new Date(app.applied_at).toLocaleDateString()}
+                      </div>
+                      {app.coordinator_email && (
+                        <div className="text-[11px] font-semibold text-[#3A0F34] mt-0.5 truncate">
+                          Coordinator: {app.coordinator_email} (
+                          {app.coordinator_email_sent ? 'Notified' : 'Pending SMTP'})
+                        </div>
+                      )}
+                    </div>
+                    <StatusBadge status={app.status} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Search & Filters */}
+        <div className="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+          <div className="relative sm:col-span-2">
+            <Search className="w-4 h-4 text-[#3A0F34]/60 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search internships, hackathons, cricket, coding, workshops..."
+              className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:outline-none focus:border-[#EAAA00]"
+            />
+          </div>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+          >
+            <option value="">All Categories</option>
+            {OPP_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value)}
+            className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+          >
+            <option value="">All Modes</option>
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+          <div className="flex gap-2">
+            <select
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="flex-1 rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+            >
+              <option value="">All Deadlines</option>
+              <option value="this_week">Due This Week</option>
+              <option value="this_month">Due This Month</option>
+            </select>
             {hasFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-3 py-2 rounded-xl border border-white/15 text-xs text-white/75 hover:text-white flex items-center gap-1"
+                className="px-3 py-2.5 rounded-xl border border-[#3A0F34]/25 text-xs text-[#3A0F34] hover:border-[#EAAA00] inline-flex items-center gap-1"
+                title="Reset filters"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Personalized Recommendations Section for Students */}
+        {/* Personalized Recommendations */}
         {user?.role === 'student' && recommended.length > 0 && !hasFilters && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#fbcfe8]" />
-              <h2 className="font-heading font-bold text-xl">
-                Recommended Outside-College Events for Your Skills & Interests
+              <Sparkles className="w-5 h-5 text-[#EAAA00]" />
+              <h2 className="font-heading font-extrabold text-xl text-[#3A0F34]">
+                Matched Opportunities for Your Skills &amp; Interests
               </h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -360,25 +579,29 @@ export default function PublicOpportunitiesPage() {
           </section>
         )}
 
-        {/* All Out-of-College Opportunities */}
+        {/* All Opportunities */}
         <section className="space-y-4">
           {user?.role === 'student' && recommended.length > 0 && !hasFilters && (
-            <h2 className="font-heading font-bold text-xl">All Out-of-College Opportunities</h2>
+            <h2 className="font-heading font-extrabold text-xl text-[#3A0F34]">
+              All Active Opportunities
+            </h2>
           )}
-          {loading ? (
-            <div className="text-center py-16 text-white/60 text-sm">Loading opportunities...</div>
+          {error ? (
+            <ErrorRetryBanner message={error} onRetry={() => loadOpportunities(undefined, true)} />
+          ) : loading ? (
+            <CardGridSkeleton count={6} />
           ) : opportunities.length === 0 ? (
-            <div className="rounded-2xl bg-[#161b26] border border-white/10 p-10 text-center space-y-3">
-              <p className="text-white/85 font-medium">
+            <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
+              <p className="text-[#3A0F34] font-semibold">
                 {hasFilters
-                  ? 'No opportunities match your current search or filter.'
-                  : 'No active out-of-college opportunities posted yet.'}
+                  ? 'No opportunities match your selected filters.'
+                  : 'No active opportunities posted right now.'}
               </p>
               {hasFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="px-4 py-2 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold text-xs"
+                  className="px-5 py-2.5 rounded-xl btn-marigold text-xs"
                 >
                   Show All Opportunities
                 </button>

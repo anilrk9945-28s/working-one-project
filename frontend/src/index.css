@@ -4,42 +4,126 @@
 
 @layer base {
   html {
-    background-color: #0f1117;
-    color: #ffffff;
+    background-color: #DDE3E8;
+    color: #3A0F34;
     font-family: 'Inter', system-ui, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
-    background-color: #0f1117;
-    color: #ffffff;
+    background:
+      radial-gradient(ellipse 75% 45% at 12% 0%, rgba(58, 15, 52, 0.08), transparent 60%),
+      radial-gradient(ellipse 65% 40% at 88% 12%, rgba(234, 170, 0, 0.1), transparent 55%),
+      #DDE3E8;
+    color: #3A0F34;
     overflow-x: hidden;
+    min-height: 100vh;
   }
 }
 
+/* 55% Ice Silver Glassmorphism Surface */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(221, 227, 232, 0.92), rgba(221, 227, 232, 0.72));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(58, 15, 52, 0.16);
+  box-shadow: 0 14px 36px -14px rgba(58, 15, 52, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #3A0F34;
+}
+
+/* 35% Deep Aubergine Glass Container */
+.glass-panel-aubergine {
+  background: linear-gradient(145deg, rgba(58, 15, 52, 0.96), rgba(45, 11, 40, 0.94));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(221, 227, 232, 0.2);
+  box-shadow: 0 20px 48px -18px rgba(58, 15, 52, 0.55);
+  color: #DDE3E8;
 }
 
 .glass-card-hover {
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
 .glass-card-hover:hover {
-  border-color: rgba(45, 212, 191, 0.4);
-  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-4px) scale(1.006);
+  border-color: rgba(234, 170, 0, 0.65);
+  box-shadow: 0 22px 46px -16px rgba(58, 15, 52, 0.26), 0 0 0 1px rgba(234, 170, 0, 0.3);
 }
 
-/* Keep dark inputs readable on browser autofill */
+/* 10% Marigold CTA Button */
+.btn-marigold {
+  background: linear-gradient(135deg, #EAAA00 0%, #d89a00 100%);
+  color: #3A0F34;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 10px 24px -8px rgba(234, 170, 0, 0.55);
+}
+
+.btn-marigold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 30px -8px rgba(234, 170, 0, 0.65);
+}
+
+.btn-aubergine {
+  background: #3A0F34;
+  color: #DDE3E8;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 10px 24px -10px rgba(58, 15, 52, 0.45);
+}
+
+.btn-aubergine:hover:not(:disabled) {
+  background: #4b1544;
+  transform: translateY(-1.5px);
+}
+
+/* Animated Hero Gradient */
+@keyframes aubergineFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.hero-aubergine-gradient {
+  background: linear-gradient(125deg, #3A0F34 0%, #2a0a26 42%, #4a1543 72%, #3A0F34 100%);
+  background-size: 200% 200%;
+  animation: aubergineFlow 14s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(58, 15, 52, 0.06) 25%,
+    rgba(58, 15, 52, 0.14) 50%,
+    rgba(58, 15, 52, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+/* Dark/Light inputs readable on autofill */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-text-fill-color: #ffffff;
-  -webkit-box-shadow: 0 0 0 1000px #161b26 inset;
+  -webkit-text-fill-color: #3A0F34;
+  -webkit-box-shadow: 0 0 0 1000px #DDE3E8 inset;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -48,12 +132,12 @@ select:-webkit-autofill {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f1117;
+  background: #DDE3E8;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(58, 15, 52, 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #EAAA00;
 }

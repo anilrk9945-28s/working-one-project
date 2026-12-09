@@ -38,11 +38,11 @@ export default function StudentSavedOpportunitiesPage() {
       subtitle="Bookmarked hackathons, internships, workshops, and competitions"
     >
       {loading ? (
-        <div className="glass-panel rounded-3xl p-8 text-center text-sm text-white/60">
+        <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#3A0F34]/70">
           Loading saved opportunities...
         </div>
       ) : saved.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-10 text-center text-sm text-white/60">
+        <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
           No bookmarked opportunities yet.
         </div>
       ) : (
@@ -53,30 +53,32 @@ export default function StudentSavedOpportunitiesPage() {
                 <div key={row.id} className="glass-panel rounded-3xl p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[11px] text-[#2DD4BF] font-semibold">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#EAAA00] text-[#3A0F34] text-[11px] font-bold">
                         {row.opportunity.category}
                       </span>
-                      <h3 className="font-heading font-bold text-lg">{row.opportunity.title}</h3>
-                      <p className="text-xs text-white/60">{row.opportunity.organizer}</p>
+                      <h3 className="font-heading font-bold text-lg text-[#3A0F34] mt-1">
+                        {row.opportunity.title}
+                      </h3>
+                      <p className="text-xs text-[#3A0F34]/70">{row.opportunity.organizer}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => unsave(row.opportunity.id)}
-                      className="p-2 rounded-xl bg-[#fbcfe8]/15 text-[#fbcfe8]"
+                      className="p-2 rounded-xl bg-[#3A0F34] text-[#EAAA00]"
                       title="Remove bookmark"
                     >
                       <Bookmark className="w-4 h-4" fill="currentColor" />
                     </button>
                   </div>
-                  <p className="text-xs text-white/75">{row.opportunity.description}</p>
-                  <div className="flex items-center justify-between text-xs text-white/60 pt-2 border-t border-white/10">
+                  <p className="text-xs text-[#3A0F34]/80">{row.opportunity.description}</p>
+                  <div className="flex items-center justify-between text-xs text-[#3A0F34]/70 pt-2 border-t border-[#3A0F34]/12">
                     <span>Deadline: {row.opportunity.registration_deadline}</span>
                     {row.opportunity.registration_link && (
                       <a
                         href={row.opportunity.registration_link}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[#2DD4BF] flex items-center gap-1 hover:underline"
+                        className="text-[#3A0F34] font-bold flex items-center gap-1 hover:text-[#EAAA00] transition"
                       >
                         Register <ExternalLink className="w-3.5 h-3.5" />
                       </a>

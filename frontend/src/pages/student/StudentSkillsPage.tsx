@@ -64,10 +64,10 @@ export default function StudentSkillsPage() {
       <div className="space-y-6">
         {msg && (
           <div
-            className={`p-3 rounded-xl text-xs border ${
+            className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#2DD4BF]/15 border-[#2DD4BF]/30 text-[#2DD4BF]'
-                : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
+                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
             }`}
           >
             {msg.text}
@@ -75,12 +75,12 @@ export default function StudentSkillsPage() {
         )}
 
         <form onSubmit={handleAddSkill} className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg flex items-center gap-2">
-            <Plus className="w-5 h-5 text-[#fbcfe8]" /> Add or Update Skill
+          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
+            <Plus className="w-5 h-5 text-[#EAAA00]" /> Add or Update Skill
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs text-white/70 mb-1">Skill Name</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Skill Name</label>
               <input
                 type="text"
                 required
@@ -88,7 +88,7 @@ export default function StudentSkillsPage() {
                 value={skillName}
                 onChange={(e) => setSkillName(e.target.value)}
                 placeholder="e.g. Design & Crafts, Architecture, Stage Design, Python..."
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
               />
               <datalist id="skill-catalog">
                 {catalog.map((s) => (
@@ -97,11 +97,13 @@ export default function StudentSkillsPage() {
               </datalist>
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Domain / Category</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Domain / Category
+              </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl bg-[#111827] border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
               >
                 {[
                   'Design & Craft',
@@ -123,11 +125,11 @@ export default function StudentSkillsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Proficiency</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Proficiency</label>
               <select
                 value={proficiency}
                 onChange={(e) => setProficiency(e.target.value as ProficiencyLevel)}
-                className="w-full rounded-xl bg-[#111827] border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -135,7 +137,9 @@ export default function StudentSkillsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1">Years Experience</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                Years Experience
+              </label>
               <input
                 type="number"
                 step="0.5"
@@ -143,41 +147,43 @@ export default function StudentSkillsPage() {
                 max="15"
                 value={years}
                 onChange={(e) => setYears(Number(e.target.value))}
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
               />
             </div>
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[#fbcfe8] text-[#011d17] font-bold text-xs"
+            className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
           >
             Save Skill
           </button>
         </form>
 
         <section className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg flex items-center gap-2">
-            <Wrench className="w-5 h-5 text-[#2DD4BF]" /> Your Registered Skills ({mySkills.length})
+          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
+            <Wrench className="w-5 h-5 text-[#EAAA00]" /> Your Registered Skills ({mySkills.length})
           </h2>
           {mySkills.length === 0 ? (
-            <p className="text-xs text-white/55">No skills added yet.</p>
+            <p className="text-xs text-[#3A0F34]/65">No skills added yet.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {mySkills.map((sk) => (
                 <div
                   key={sk.id}
-                  className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center justify-between"
+                  className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-heading font-bold text-base">{sk.skill_name}</div>
-                    <div className="text-xs text-white/60">
+                    <div className="font-heading font-bold text-base text-[#3A0F34]">
+                      {sk.skill_name}
+                    </div>
+                    <div className="text-xs text-[#3A0F34]/70">
                       {sk.proficiency} · {sk.years_experience} yrs · {sk.skill_category}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemove(sk.id)}
-                    className="p-2 rounded-xl text-rose-300 hover:bg-rose-500/10"
+                    className="p-2 rounded-xl text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8] transition"
                     aria-label={`Remove ${sk.skill_name}`}
                   >
                     <Trash2 className="w-4 h-4" />

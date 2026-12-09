@@ -19,8 +19,8 @@ export default function ProtectedRoute({ allowedRoles, children }: ProtectedRout
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="glass-panel rounded-2xl px-6 py-4 text-sm text-white/70">
+      <div className="min-h-screen bg-[#DDE3E8] flex items-center justify-center">
+        <div className="glass-panel rounded-2xl px-6 py-4 text-sm text-[#3A0F34] font-semibold">
           Loading your workspace...
         </div>
       </div>

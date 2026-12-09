@@ -36,13 +36,13 @@ export default function StudentNotificationsPage() {
           <button
             type="button"
             onClick={markAll}
-            className="px-4 py-2 rounded-xl glass-panel text-xs text-[#2DD4BF] flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl btn-aubergine text-xs font-semibold flex items-center gap-1.5"
           >
-            <CheckCheck className="w-4 h-4" /> Mark all as read
+            <CheckCheck className="w-4 h-4 text-[#EAAA00]" /> Mark all as read
           </button>
         </div>
         {items.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-white/60">
+          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
             No notifications yet.
           </div>
         ) : (
@@ -52,16 +52,18 @@ export default function StudentNotificationsPage() {
                 key={n.id}
                 className={`rounded-2xl p-4 border flex items-start justify-between gap-4 ${
                   n.is_read
-                    ? 'bg-white/[0.02] border-white/10 text-white/70'
-                    : 'bg-[#A78BFA]/10 border-[#A78BFA]/30 text-white'
+                    ? 'glass-panel text-[#3A0F34]/80'
+                    : 'bg-[#3A0F34] border-[#EAAA00] text-[#DDE3E8] shadow-md'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <Bell className="w-4 h-4 mt-1 text-[#fbcfe8] shrink-0" />
+                  <Bell className="w-4 h-4 mt-1 text-[#EAAA00] shrink-0" />
                   <div>
-                    <div className="font-heading font-semibold text-sm">{n.title}</div>
-                    <p className="text-xs text-white/75 mt-0.5">{n.message}</p>
-                    <div className="text-[11px] text-white/45 mt-1">
+                    <div className="font-heading font-bold text-sm">{n.title}</div>
+                    <p className={`text-xs mt-0.5 ${n.is_read ? 'text-[#3A0F34]/75' : 'text-[#DDE3E8]/85'}`}>
+                      {n.message}
+                    </p>
+                    <div className={`text-[11px] mt-1 ${n.is_read ? 'text-[#3A0F34]/55' : 'text-[#DDE3E8]/60'}`}>
                       {new Date(n.created_at).toLocaleString()}
                     </div>
                   </div>
@@ -70,7 +72,7 @@ export default function StudentNotificationsPage() {
                   <button
                     type="button"
                     onClick={() => markRead(n.id)}
-                    className="shrink-0 px-3 py-1 rounded-lg bg-white/10 text-xs hover:bg-white/15"
+                    className="shrink-0 px-3 py-1 rounded-lg btn-marigold text-xs font-bold"
                   >
                     Mark read
                   </button>

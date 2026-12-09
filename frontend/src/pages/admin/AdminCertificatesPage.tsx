@@ -44,8 +44,8 @@ export default function AdminCertificatesPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
                 statusFilter === st
-                  ? 'bg-[#fbcfe8] text-[#011d17]'
-                  : 'glass-panel text-white/75'
+                  ? 'btn-marigold'
+                  : 'glass-panel text-[#3A0F34] hover:border-[#EAAA00]'
               }`}
             >
               {st || 'All'}
@@ -54,7 +54,7 @@ export default function AdminCertificatesPage() {
         </div>
 
         {certs.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-white/60">
+          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
             No certificates in this queue.
           </div>
         ) : (
@@ -64,10 +64,10 @@ export default function AdminCertificatesPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-heading font-bold text-lg">{c.title}</span>
+                      <span className="font-heading font-bold text-lg text-[#3A0F34]">{c.title}</span>
                       <StatusBadge status={c.verification_status} />
                     </div>
-                    <div className="text-xs text-white/65 mt-1">
+                    <div className="text-xs text-[#3A0F34]/70 mt-1">
                       Student: {c.student_name} ({c.student_email}) · {c.issuing_organization} ·
                       Skill: {c.related_skill} · Issued: {c.issue_date}
                     </div>
@@ -75,31 +75,31 @@ export default function AdminCertificatesPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewCert(c)}
-                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl btn-aubergine text-xs flex items-center gap-1.5"
                   >
-                    <Eye className="w-3.5 h-3.5" /> Inspect File
+                    <Eye className="w-3.5 h-3.5 text-[#EAAA00]" /> Inspect File
                   </button>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-white/10">
+                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#3A0F34]/12">
                   <input
                     type="text"
                     placeholder="Reviewer notes (optional)..."
                     value={notes[c.id] || ''}
                     onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })}
-                    className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-xs"
+                    className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
                   />
                   <button
                     type="button"
                     onClick={() => review(c.id, 'Verified')}
-                    className="px-4 py-2 rounded-xl bg-[#2DD4BF] text-[#011d17] font-bold text-xs flex items-center gap-1"
+                    className="px-4 py-2 rounded-xl btn-marigold font-bold text-xs flex items-center gap-1"
                   >
                     <CheckCircle className="w-3.5 h-3.5" /> Verify
                   </button>
                   <button
                     type="button"
                     onClick={() => review(c.id, 'Rejected')}
-                    className="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-1"
+                    className="px-4 py-2 rounded-xl bg-[#3A0F34] text-[#DDE3E8] font-semibold text-xs flex items-center gap-1 hover:opacity-90"
                   >
                     <XCircle className="w-3.5 h-3.5" /> Reject
                   </button>

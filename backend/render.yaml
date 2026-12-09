@@ -5,9 +5,12 @@ services:
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/health
     envVars:
       - key: FLASK_ENV
         value: production
+      - key: AUTO_INIT_DB
+        value: "true"
       - key: SECRET_KEY
         sync: false
       - key: JWT_SECRET_KEY
@@ -15,4 +18,22 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
+        value: https://working-one-project.vercel.app
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
+      - key: MAIL_TEST_MODE
+        value: "false"
+      - key: MAIL_SERVER
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USE_TLS
+        value: "true"
+      - key: MAIL_USE_SSL
+        value: "false"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
         sync: false

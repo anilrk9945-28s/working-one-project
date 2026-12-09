@@ -16,11 +16,20 @@ from app.models.skill import (
 )
 from app.models.club import Club, ClubRequirement, ClubPosition
 from app.models.application import Application, ApplicationReview, APPLICATION_STATUSES
-from app.models.opportunity import Opportunity, SavedOpportunity
+from app.models.opportunity import (
+    Opportunity,
+    SavedOpportunity,
+    OpportunityApplication,
+    OPPORTUNITY_APPLICATION_STATUSES,
+)
 from app.models.engagement import (
     Notification,
     RecommendationResult,
     RecommendationFeedback,
+    RecommendationHistory,
+    StudentConnection,
+    StudentAchievement,
+    EmailNotificationLog,
     Report,
     AuditLog,
 )
@@ -46,9 +55,15 @@ __all__ = [
     "APPLICATION_STATUSES",
     "Opportunity",
     "SavedOpportunity",
+    "OpportunityApplication",
+    "OPPORTUNITY_APPLICATION_STATUSES",
     "Notification",
     "RecommendationResult",
     "RecommendationFeedback",
+    "RecommendationHistory",
+    "StudentConnection",
+    "StudentAchievement",
+    "EmailNotificationLog",
     "Report",
     "AuditLog",
 ]

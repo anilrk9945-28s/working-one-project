@@ -10,15 +10,23 @@ from app.models import (
     Club,
     ClubHeadProfile,
     ClubRequirement,
+    EmailNotificationLog,
     LoginHistory,
     Opportunity,
+    OpportunityApplication,
     Report,
     StudentProfile,
     User,
 )
 from app.services.audit_service import log_audit
 from app.services.club_leader_service import assign_manual_leader_email
-from app.services.email_service import is_smtp_configured, send_email
+from app.services.email_service import (
+    get_delivery_mode,
+    is_mail_test_mode,
+    is_smtp_configured,
+    send_email,
+    verify_smtp_connection,
+)
 from app.services.notification_service import create_notification
 from app.utils.validators import paginate_query
 
@@ -273,14 +281,25 @@ def approve_or_reject_club(club_id: int):
 def email_configuration_status():
     from flask import current_app
 
-    return jsonify(
-        {
-            "smtp_configured": is_smtp_configured(),
-            "mail_server": current_app.config.get("MAIL_SERVER") or None,
-            "mail_port": current_app.config.get("MAIL_PORT"),
-            "mail_username": current_app.config.get("MAIL_USERNAME") or None,
-        }
-    ), 200
+    verify = request.args.get("verify", "false").lower() in {"1", "true", "yes"}
+    payload = {
+        "smtp_configured": is_smtp_configured(),
+        "mail_test_mode": is_mail_test_mode(),
+        "delivery_mode": get_delivery_mode(),
+        "mail_server": current_app.config.get("MAIL_SERVER") or None,
+        "mail_port": current_app.config.get("MAIL_PORT"),
+        "mail_use_tls": bool(current_app.config.get("MAIL_USE_TLS", True)),
+        "mail_use_ssl": bool(current_app.config.get("MAIL_USE_SSL", False)),
+        "mail_username": current_app.config.get("MAIL_USERNAME") or None,
+        "mail_from": current_app.config.get("MAIL_FROM")
+        or current_app.config.get("MAIL_DEFAULT_SENDER")
+        or None,
+    }
+    if verify:
+        ok, msg = verify_smtp_connection()
+        payload["smtp_verified"] = ok
+        payload["smtp_verify_message"] = msg
+    return jsonify(payload), 200
 
 
 @admin_bp.post("/test-email")
@@ -293,10 +312,93 @@ def send_test_email():
     sent, status_msg = send_email(
         to_email,
         "Club Connect — SMTP Email Test",
-        "Your Club Connect SMTP email delivery is working! Club leaders will receive student application emails here.",
+        "Your Club Connect SMTP email delivery is working! Club coordinators and students will receive live notifications here.",
     )
     code = 200 if sent else 400
-    return jsonify({"email_sent": sent, "email_status": status_msg}), code
+    return jsonify(
+        {
+            "email_sent": sent,
+            "email_status": status_msg,
+            "mail_test_mode": is_mail_test_mode(),
+            "delivery_mode": get_delivery_mode(),
+        }
+    ), code
+
+
+@admin_bp.get("/email-notifications")
+@roles_required("admin")
+def list_email_notification_logs():
+    status = (request.args.get("status") or "").strip().lower()
+    query = EmailNotificationLog.query
+    if status in {"sent", "failed", "test_mode", "pending"}:
+        query = query.filter(EmailNotificationLog.status == status)
+    items, meta = paginate_query(
+        query.order_by(EmailNotificationLog.last_attempt_at.desc()), default_per_page=25
+    )
+    return jsonify(
+        {
+            "notifications": [n.to_dict() for n in items],
+            "pagination": meta,
+            "failed_count": EmailNotificationLog.query.filter_by(status="failed").count(),
+        }
+    ), 200
+
+
+@admin_bp.post("/email-notifications/<int:log_id>/retry")
+@roles_required("admin")
+def retry_email_notification(log_id: int):
+    actor = get_current_user()
+    log_row = db.session.get(EmailNotificationLog, log_id)
+    if not log_row:
+        return jsonify({"error": "Email notification record not found"}), 404
+    if log_row.status == "sent":
+        return jsonify({"message": "Notification was already delivered.", "notification": log_row.to_dict()}), 200
+
+    sent, status_msg = send_email(
+        log_row.recipient_email,
+        log_row.subject,
+        log_row.body_text,
+        reply_to=log_row.reply_to,
+    )
+    log_row.retry_count = (log_row.retry_count or 0) + 1
+    log_row.last_attempt_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    if sent:
+        log_row.status = "sent"
+        log_row.error_message = None
+    elif is_mail_test_mode():
+        log_row.status = "test_mode"
+        log_row.error_message = status_msg[:300]
+    else:
+        log_row.status = "failed"
+        log_row.error_message = status_msg[:300]
+
+    if log_row.opportunity_application_id:
+        opp_app = db.session.get(OpportunityApplication, log_row.opportunity_application_id)
+        if opp_app:
+            if log_row.recipient_role == "coordinator":
+                opp_app.coordinator_email_sent = sent
+                opp_app.coordinator_email_status = status_msg[:250]
+            elif log_row.recipient_role == "student":
+                opp_app.student_email_sent = sent
+                opp_app.student_email_status = status_msg[:250]
+
+    log_audit(
+        actor_id=actor.id,
+        action="email_notification_retried",
+        target_type="email_notification_log",
+        target_id=log_row.id,
+        details={"sent": sent, "recipient": log_row.recipient_email},
+        ip_address=get_client_ip(),
+    )
+    db.session.commit()
+    return jsonify(
+        {
+            "email_sent": sent,
+            "email_status": status_msg,
+            "mail_test_mode": is_mail_test_mode(),
+            "notification": log_row.to_dict(),
+        }
+    ), (200 if sent else 400)
 
 
 @admin_bp.delete("/opportunities/expired")

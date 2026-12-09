@@ -64,50 +64,59 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-white">
+    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
       <Navbar />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5 space-y-5">
-          <h1 className="font-heading font-bold text-3xl sm:text-4xl">
-            Get in <span className="text-[#fbcfe8]">Touch</span>
+      <header className="bg-[#3A0F34] text-[#DDE3E8] pt-36 pb-14 px-4 sm:px-6 rounded-b-[2rem] shadow-lg">
+        <div className="max-w-5xl mx-auto">
+          <span className="text-xs uppercase tracking-widest text-[#EAAA00] font-semibold">
+            Support &amp; Partnerships
+          </span>
+          <h1 className="font-heading font-extrabold text-3xl sm:text-5xl mt-1">
+            Get in <span className="text-[#EAAA00]">Touch</span>
           </h1>
-          <p className="text-sm text-white/70 leading-relaxed">
+          <p className="text-sm text-[#DDE3E8]/80 leading-relaxed max-w-2xl mt-2">
             Questions about onboarding your college club, verifying certificates, or partnering on
             campus events? Reach out to the Club Connect team.
           </p>
-          <div className="space-y-3 pt-2">
-            <div className="rounded-2xl bg-[#161b26] border border-white/10 p-4 flex items-center gap-3">
-              <Mail className="w-5 h-5 text-[#2DD4BF]" />
-              <div>
-                <div className="text-xs text-white/50">Campus Support Desk</div>
-                <div className="text-sm font-medium">{supportEmail}</div>
-              </div>
+        </div>
+      </header>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="glass-panel rounded-2xl p-5 flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#3A0F34] flex items-center justify-center shrink-0">
+              <Mail className="w-5 h-5 text-[#EAAA00]" />
             </div>
-            <div className="rounded-2xl bg-[#161b26] border border-white/10 p-4 flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-[#A78BFA]" />
-              <div>
-                <div className="text-xs text-white/50">Student Innovation Center</div>
-                <div className="text-sm font-medium">Academic Block B, Room 204</div>
-              </div>
+            <div>
+              <div className="text-xs text-[#3A0F34]/65 font-semibold">Campus Support Desk</div>
+              <div className="text-sm font-bold text-[#3A0F34]">{supportEmail}</div>
+            </div>
+          </div>
+          <div className="glass-panel rounded-2xl p-5 flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#3A0F34] flex items-center justify-center shrink-0">
+              <MapPin className="w-5 h-5 text-[#EAAA00]" />
+            </div>
+            <div>
+              <div className="text-xs text-[#3A0F34]/65 font-semibold">Student Innovation Center</div>
+              <div className="text-sm font-bold text-[#3A0F34]">Academic Block B, Room 204</div>
             </div>
           </div>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-7 rounded-2xl bg-[#161b26] border border-white/10 p-6 sm:p-8 space-y-4"
+          className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 space-y-4"
         >
-          <div className="flex items-center gap-2 font-heading font-bold text-xl">
-            <MessageSquare className="w-5 h-5 text-[#fbcfe8]" />
+          <div className="flex items-center gap-2 font-heading font-bold text-xl text-[#3A0F34]">
+            <MessageSquare className="w-5 h-5 text-[#EAAA00]" />
             <span>Send Feedback or Inquiry</span>
           </div>
 
           {status && (
             <div
-              className={`p-3 rounded-xl text-xs border ${
+              className={`p-3 rounded-xl text-xs font-medium border ${
                 status.type === 'ok'
-                  ? 'bg-[#2DD4BF]/15 border-[#2DD4BF]/30 text-[#2DD4BF]'
-                  : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                  ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
+                  : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
               }`}
             >
               {status.text}
@@ -116,29 +125,29 @@ export default function ContactPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-white/70 mb-1.5">Your Name</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1.5">Your Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:border-[#fbcfe8]"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 focus:outline-none focus:border-[#EAAA00]"
               />
             </div>
             <div>
-              <label className="block text-xs text-white/70 mb-1.5">Your Email</label>
+              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1.5">Your Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@college.edu"
-                className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:border-[#fbcfe8]"
+                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 focus:outline-none focus:border-[#EAAA00]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs text-white/70 mb-1.5">Subject *</label>
+            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1.5">Subject *</label>
             <input
               type="text"
               required
@@ -146,11 +155,11 @@ export default function ContactPage() {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Club onboarding or platform suggestion"
-              className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:border-[#fbcfe8]"
+              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 focus:outline-none focus:border-[#EAAA00]"
             />
           </div>
           <div>
-            <label className="block text-xs text-white/70 mb-1.5">Message *</label>
+            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1.5">Message *</label>
             <textarea
               required
               minLength={5}
@@ -158,13 +167,13 @@ export default function ContactPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Share details with the admin team..."
-              className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:border-[#fbcfe8]"
+              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 focus:outline-none focus:border-[#EAAA00]"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="px-6 py-3 rounded-xl bg-[#fbcfe8] text-[#011d17] font-nav font-bold text-sm flex items-center gap-2 hover:opacity-90 disabled:opacity-50"
+            className="px-6 py-3 rounded-xl btn-marigold font-nav font-bold text-sm flex items-center gap-2 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             <span>{submitting ? 'Sending...' : 'Send Message'}</span>

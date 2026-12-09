@@ -67,6 +67,18 @@ export interface StudentProfile {
   bio?: string | null;
   profile_picture_url?: string | null;
   interests: string[];
+  non_technical_skills?: string[];
+  hobbies?: string[];
+  career_goals?: string | null;
+  preferred_activities?: string[];
+  experience_level?: string;
+  privacy_settings?: {
+    show_email: boolean;
+    show_phone: boolean;
+    show_projects: boolean;
+    show_skills: boolean;
+    open_to_teams: boolean;
+  };
   previous_experience?: string | null;
   projects: ProjectItem[];
   github_url?: string | null;
@@ -204,8 +216,88 @@ export interface Opportunity {
   is_approved: boolean;
   is_expired: boolean;
   is_saved: boolean;
+  has_applied?: boolean;
+  application_status?: string | null;
+  coordinator_email?: string | null;
   match_score?: number;
   matched_reasons?: string[];
+}
+
+export interface OpportunityApplicationItem {
+  id: number;
+  student_profile_id: number;
+  opportunity_id: number;
+  opportunity_title?: string | null;
+  opportunity_category?: string | null;
+  opportunity_organizer?: string | null;
+  opportunity_mode?: string | null;
+  opportunity_location?: string | null;
+  registration_deadline?: string | null;
+  status: 'Applied' | 'Under Review' | 'Accepted' | 'Rejected';
+  notes?: string | null;
+  coordinator_email?: string | null;
+  routing_group?: string | null;
+  coordinator_email_sent: boolean;
+  coordinator_email_status?: string | null;
+  student_email_sent: boolean;
+  student_email_status?: string | null;
+  applied_at: string;
+  updated_at: string;
+}
+
+export interface AchievementBadge {
+  badge_key: string;
+  title: string;
+  description: string;
+  requirement: string;
+  icon: string;
+  earned: boolean;
+  earned_at?: string | null;
+  verification_source?: string | null;
+}
+
+export interface RecommendationHistoryItem {
+  id: number;
+  student_profile_id: number;
+  profile_snapshot: Record<string, unknown>;
+  top_recommendations: Array<{
+    club_id: number;
+    club_name: string;
+    category: string;
+    match_percentage: number;
+    explanation: string;
+  }>;
+  created_at: string;
+}
+
+export interface PeerStudent {
+  user_id: number;
+  student_profile_id: number | null;
+  full_name: string;
+  email?: string | null;
+  college?: string | null;
+  department?: string | null;
+  academic_year?: string | null;
+  bio?: string | null;
+  experience_level?: string;
+  career_goals?: string | null;
+  github_url?: string | null;
+  portfolio_url?: string | null;
+  skills: Array<{
+    skill_name: string;
+    category: string;
+    proficiency: string;
+  }>;
+  non_technical_skills: string[];
+  interests: string[];
+  projects: ProjectItem[];
+  open_to_teams: boolean;
+  connection_status?: string | null;
+  connection_id?: number | null;
+  complementary_skills?: string[];
+  shared_interests?: string[];
+  team_synergy_score?: number;
+  synergy_reason?: string;
 }
 
 export interface SkillGapReport {
