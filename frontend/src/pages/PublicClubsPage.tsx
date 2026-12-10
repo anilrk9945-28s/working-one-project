@@ -152,20 +152,20 @@ export default function PublicClubsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF]">
       <Navbar />
 
-      {/* Deep Aubergine Banner Header */}
-      <div className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+      {/* Hero Banner */}
+      <div className="hero-jet-gradient border-b border-white/10 pt-32 pb-12 px-4 sm:px-6 lg:px-10">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAAA00]/20 border border-[#EAAA00]/50 text-[#EAAA00] text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-xs font-bold">
               Club Discovery Dashboard
             </span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-2">
-              Explore Campus <span className="text-[#EAAA00]">Clubs</span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-2 text-[#FFFFFF]">
+              Explore Campus <span className="text-[#007BA7]">Clubs</span>
             </h1>
-            <p className="text-sm text-[#DDE3E8]/80 mt-1 max-w-2xl">
+            <p className="text-sm text-[#B0B0B0] mt-1 max-w-2xl">
               Browse student-led clubs by category, required skills, eligibility, beginner
               friendliness, and open roles.
             </p>
@@ -173,20 +173,20 @@ export default function PublicClubsPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:w-72">
-              <Search className="w-4 h-4 text-[#3A0F34]/60 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-[#B0B0B0] absolute left-3.5 top-3" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search clubs, skills, or activities..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#DDE3E8] text-[#3A0F34] placeholder:text-[#3A0F34]/55 border border-[#DDE3E8]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#EAAA00]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 border border-white/15 text-sm focus:outline-none focus:border-[#007BA7]"
               />
             </div>
             <Link
               to={user?.role === 'student' ? '/student/recommendations' : '/recommendations'}
-              className="px-4 py-2.5 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-[#FF2D95]" />
               <span>AI Club Match</span>
             </Link>
           </div>
@@ -197,11 +197,11 @@ export default function PublicClubsPage() {
         {/* Filter Bar */}
         <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#3A0F34]">
-              <Filter className="w-3.5 h-3.5 text-[#EAAA00]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#FFFFFF]">
+              <Filter className="w-3.5 h-3.5 text-[#007BA7]" />
               <span>Filters &amp; Sorting</span>
               {!loading && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#3A0F34] text-[#EAAA00] text-[11px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-[11px] font-bold">
                   {pagination.total} club{pagination.total === 1 ? '' : 's'}
                 </span>
               )}
@@ -210,7 +210,7 @@ export default function PublicClubsPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00] inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95] inline-flex items-center gap-1 transition"
               >
                 <RotateCcw className="w-3 h-3" /> Clear all filters
               </button>
@@ -224,7 +224,7 @@ export default function PublicClubsPage() {
                 setCategory(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] font-medium focus:border-[#EAAA00] outline-none"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] font-medium focus:border-[#007BA7] outline-none"
             >
               <option value="">All Categories</option>
               {CATEGORIES.map((c) => (
@@ -242,7 +242,7 @@ export default function PublicClubsPage() {
                 setPage(1);
               }}
               placeholder="Required skill (e.g. Python)"
-              className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#EAAA00] outline-none"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 focus:border-[#007BA7] outline-none"
             />
 
             <input
@@ -253,7 +253,7 @@ export default function PublicClubsPage() {
                 setPage(1);
               }}
               placeholder="Department (e.g. CSE)"
-              className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#EAAA00] outline-none"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 focus:border-[#007BA7] outline-none"
             />
 
             <select
@@ -262,7 +262,7 @@ export default function PublicClubsPage() {
                 setAcademicYear(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] font-medium focus:border-[#EAAA00] outline-none"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] font-medium focus:border-[#007BA7] outline-none"
             >
               <option value="">All Academic Years</option>
               {['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate'].map((y) => (
@@ -278,7 +278,7 @@ export default function PublicClubsPage() {
                 setExperienceLevel(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] font-medium focus:border-[#EAAA00] outline-none"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] font-medium focus:border-[#007BA7] outline-none"
             >
               <option value="">Any Experience Level</option>
               {['Beginner', 'Intermediate', 'Advanced', 'All'].map((lvl) => (
@@ -294,7 +294,7 @@ export default function PublicClubsPage() {
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl bg-[#3A0F34] border border-[#EAAA00]/60 px-3 py-2.5 text-xs text-[#EAAA00] font-bold outline-none"
+              className="rounded-xl bg-[#111318] border border-[#007BA7]/60 px-3 py-2.5 text-xs text-[#007BA7] font-bold outline-none"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option
@@ -309,7 +309,7 @@ export default function PublicClubsPage() {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-medium text-[#3A0F34]/85">
+          <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-medium text-[#B0B0B0]">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -318,7 +318,7 @@ export default function PublicClubsPage() {
                   setBeginnerOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="accent-[#3A0F34] w-3.5 h-3.5"
+                className="accent-[#007BA7] w-3.5 h-3.5"
               />
               <span>Beginner-friendly only</span>
             </label>
@@ -330,7 +330,7 @@ export default function PublicClubsPage() {
                   setOpenOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="accent-[#3A0F34] w-3.5 h-3.5"
+                className="accent-[#FF2D95] w-3.5 h-3.5"
               />
               <span>Open positions available</span>
             </label>
@@ -344,14 +344,14 @@ export default function PublicClubsPage() {
           <CardGridSkeleton count={6} />
         ) : clubs.length === 0 ? (
           <div className="glass-panel rounded-3xl p-12 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#3A0F34] text-[#EAAA00] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#007BA7]/15 border border-[#007BA7]/40 text-[#007BA7] flex items-center justify-center mx-auto">
               <Users className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-heading font-bold text-lg text-[#3A0F34]">
+              <h3 className="font-heading font-bold text-lg text-[#FFFFFF]">
                 No Matching Clubs Found
               </h3>
-              <p className="text-xs sm:text-sm text-[#3A0F34]/75 max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-[#B0B0B0] max-w-md mx-auto">
                 No campus clubs match your current search or filter combination. Try broadening
                 department, skill, or category filters.
               </p>
@@ -359,7 +359,7 @@ export default function PublicClubsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="px-5 py-2.5 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Show All Campus Clubs
             </button>
@@ -381,20 +381,20 @@ export default function PublicClubsPage() {
                         decoding="async"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#3A0F34]/85 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent" />
                       <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] text-[11px] font-bold shadow-sm">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#007BA7] text-[#FFFFFF] text-[11px] font-bold shadow-blueGlow">
                           {club.category}
                         </span>
                         {club.is_beginner_friendly && (
-                          <span className="px-2.5 py-1 rounded-lg bg-[#3A0F34] text-[#DDE3E8] border border-[#DDE3E8]/25 text-[11px] font-semibold">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#0A0A0A]/85 text-[#FFFFFF] border border-[#007BA7]/40 text-[11px] font-semibold">
                             Beginner Friendly
                           </span>
                         )}
                       </div>
                       <div className="absolute top-3 right-3 flex items-center gap-1.5">
                         {typeof club.match_percentage === 'number' && (
-                          <span className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] font-extrabold text-xs">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#FF2D95] text-[#FFFFFF] font-extrabold text-xs shadow-roseGlow">
                             {club.match_percentage}% Match
                           </span>
                         )}
@@ -403,10 +403,10 @@ export default function PublicClubsPage() {
                     </div>
 
                     <div className="p-5 space-y-3">
-                      <h2 className="font-heading font-extrabold text-xl text-[#3A0F34] leading-snug">
+                      <h2 className="font-heading font-extrabold text-xl text-[#FFFFFF] leading-snug">
                         {club.name}
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#3A0F34]/80 line-clamp-3 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#B0B0B0] line-clamp-3 leading-relaxed">
                         {club.description}
                       </p>
 
@@ -415,7 +415,7 @@ export default function PublicClubsPage() {
                         {(club.skills_required || []).slice(0, 4).map((req) => (
                           <span
                             key={req.id}
-                            className="px-2 py-0.5 rounded-md bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[11px] font-semibold text-[#3A0F34]"
+                            className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-semibold text-[#FFFFFF]"
                           >
                             {req.skill_name}
                           </span>
@@ -423,27 +423,27 @@ export default function PublicClubsPage() {
                       </div>
 
                       {/* Eligibility & Coordinator */}
-                      <div className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 space-y-1.5 text-[11px] text-[#3A0F34]/85">
+                      <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1.5 text-[11px] text-[#B0B0B0]">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#3A0F34]/65">Eligibility:</span>
-                          <span className="truncate font-semibold">
+                          <span className="text-[#B0B0B0]">Eligibility:</span>
+                          <span className="truncate font-semibold text-[#FFFFFF]">
                             {(club.department_eligibility || ['All']).join(', ')}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#3A0F34]/65 flex items-center gap-1">
-                            <Users className="w-3 h-3 text-[#3A0F34]" /> Open Positions:
+                          <span className="text-[#B0B0B0] flex items-center gap-1">
+                            <Users className="w-3 h-3 text-[#007BA7]" /> Open Positions:
                           </span>
-                          <span className="font-bold text-[#3A0F34]">
+                          <span className="font-bold text-[#FFFFFF]">
                             {club.open_positions_count} role{club.open_positions_count === 1 ? '' : 's'}
                           </span>
                         </div>
                         {(club.club_head_name || club.club_head_email) && (
-                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#3A0F34]/10">
-                            <span className="text-[#3A0F34]/65 flex items-center gap-1">
-                              <UserCheck className="w-3 h-3 text-[#3A0F34]" /> Coordinator:
+                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                            <span className="text-[#B0B0B0] flex items-center gap-1">
+                              <UserCheck className="w-3 h-3 text-[#FF2D95]" /> Coordinator:
                             </span>
-                            <span className="truncate font-medium text-[#3A0F34]">
+                            <span className="truncate font-medium text-[#FFFFFF]">
                               {club.club_head_name || club.club_head_email}
                             </span>
                           </div>
@@ -455,14 +455,14 @@ export default function PublicClubsPage() {
                   <div className="px-5 pb-5 pt-2 flex items-center gap-2.5">
                     <Link
                       to={`/clubs/${club.id}`}
-                      className="flex-1 py-2.5 px-3 rounded-xl btn-marigold text-xs text-center inline-flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2.5 px-3 rounded-xl btn-cerulean text-xs text-center inline-flex items-center justify-center gap-1.5"
                     >
                       <span>Join Club</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                     <Link
                       to={`/clubs/${club.id}`}
-                      className="py-2.5 px-3.5 rounded-xl btn-aubergine text-xs transition"
+                      className="py-2.5 px-3.5 rounded-xl btn-dark text-xs transition"
                     >
                       View Details
                     </Link>
@@ -470,7 +470,7 @@ export default function PublicClubsPage() {
                       <a
                         href={`mailto:${club.club_head_email}`}
                         title={`Email coordinator: ${club.club_head_email}`}
-                        className="p-2.5 rounded-xl border border-[#3A0F34]/20 text-[#3A0F34] hover:border-[#EAAA00] hover:bg-[#EAAA00]/15 transition"
+                        className="p-2.5 rounded-xl border border-white/15 text-[#FFFFFF] hover:border-[#FF2D95] hover:text-[#FF2D95] transition"
                       >
                         <Mail className="w-3.5 h-3.5" />
                       </a>
@@ -486,18 +486,18 @@ export default function PublicClubsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3.5 py-2 rounded-xl border border-[#3A0F34]/20 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:border-[#EAAA00]"
+                  className="px-3.5 py-2 rounded-xl btn-dark text-xs inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
                 </button>
-                <span className="text-xs font-semibold text-[#3A0F34]">
+                <span className="text-xs font-semibold text-[#B0B0B0]">
                   Page {pagination.page} of {pagination.pages}
                 </span>
                 <button
                   type="button"
                   disabled={page >= pagination.pages}
                   onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-                  className="px-3.5 py-2 rounded-xl border border-[#3A0F34]/20 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:border-[#EAAA00]"
+                  className="px-3.5 py-2 rounded-xl btn-dark text-xs inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   Next <ChevronRight className="w-4 h-4" />
                 </button>

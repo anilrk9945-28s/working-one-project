@@ -86,8 +86,8 @@ export default function AdminOpportunitiesPage() {
           <div
             className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
             }`}
           >
             {msg.text}
@@ -96,13 +96,13 @@ export default function AdminOpportunitiesPage() {
 
         <form onSubmit={handleCreate} className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-              <Plus className="w-5 h-5 text-[#EAAA00]" /> Publish Opportunity
+            <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+              <Plus className="w-5 h-5 text-[#007BA7]" /> Publish Opportunity
             </h2>
             <button
               type="button"
               onClick={purgeExpired}
-              className="px-3.5 py-1.5 rounded-xl bg-[#3A0F34] text-[#DDE3E8] font-semibold text-xs hover:opacity-90"
+              className="px-3.5 py-1.5 rounded-xl btn-rose font-semibold text-xs"
             >
               Remove Expired
             </button>
@@ -115,7 +115,7 @@ export default function AdminOpportunitiesPage() {
               placeholder="Title *"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <input
               type="text"
@@ -123,12 +123,12 @@ export default function AdminOpportunitiesPage() {
               placeholder="Organizer *"
               value={form.organizer}
               onChange={(e) => setForm({ ...form, organizer: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               {[
                 'Architecture & Stage Design',
@@ -153,7 +153,7 @@ export default function AdminOpportunitiesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-[#3A0F34]/75 mb-1">
+              <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">
                 Start Date *
               </label>
               <input
@@ -161,11 +161,11 @@ export default function AdminOpportunitiesPage() {
                 required
                 value={form.start_date}
                 onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#3A0F34]/75 mb-1">
+              <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">
                 End Date *
               </label>
               <input
@@ -173,11 +173,11 @@ export default function AdminOpportunitiesPage() {
                 required
                 value={form.end_date}
                 onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[#3A0F34]/75 mb-1">
+              <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">
                 Registration Deadline *
               </label>
               <input
@@ -185,7 +185,7 @@ export default function AdminOpportunitiesPage() {
                 required
                 value={form.registration_deadline}
                 onChange={(e) => setForm({ ...form, registration_deadline: e.target.value })}
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
           </div>
@@ -196,19 +196,19 @@ export default function AdminOpportunitiesPage() {
               placeholder="Registration Link (https://...)"
               value={form.registration_link}
               onChange={(e) => setForm({ ...form, registration_link: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <input
               type="text"
               placeholder="Required skills (Python, Git)"
               value={form.required_skills_text}
               onChange={(e) => setForm({ ...form, required_skills_text: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <select
               value={form.mode}
               onChange={(e) => setForm({ ...form, mode: e.target.value })}
-              className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               <option value="Online">Online</option>
               <option value="Offline">Offline</option>
@@ -222,11 +222,11 @@ export default function AdminOpportunitiesPage() {
             placeholder="Opportunity description..."
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+            className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
           />
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
+            className="px-5 py-2.5 rounded-xl btn-cerulean font-bold text-xs"
           >
             Publish Opportunity
           </button>
@@ -239,22 +239,22 @@ export default function AdminOpportunitiesPage() {
               className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4 text-xs"
             >
               <div>
-                <div className="font-heading font-bold text-base text-[#3A0F34]">
+                <div className="font-heading font-bold text-base text-[#FFFFFF]">
                   {opp.title}{' '}
                   {opp.is_expired && (
-                    <span className="ml-2 px-2 py-0.5 rounded bg-[#3A0F34] text-[#DDE3E8] text-[10px]">
+                    <span className="ml-2 px-2 py-0.5 rounded bg-[#FF2D95]/20 border border-[#FF2D95]/40 text-[#FF2D95] text-[10px]">
                       Expired
                     </span>
                   )}
                 </div>
-                <div className="text-[#3A0F34]/70">
+                <div className="text-[#B0B0B0]">
                   {opp.category} · {opp.organizer} · Deadline {opp.registration_deadline}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => removeOpp(opp.id)}
-                className="p-2 rounded-xl text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8] transition"
+                className="p-2 rounded-xl text-[#B0B0B0] hover:bg-[#FF2D95]/15 hover:text-[#FF2D95] transition"
                 aria-label={`Remove ${opp.title}`}
               >
                 <Trash2 className="w-4 h-4" />

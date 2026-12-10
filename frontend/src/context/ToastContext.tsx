@@ -46,25 +46,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={`pointer-events-auto rounded-2xl px-4 py-3.5 border backdrop-blur-xl shadow-2xl flex items-start gap-3 text-xs ${
               t.type === 'error'
-                ? 'bg-[#3A0F34] border-[#EAAA00]/70 text-[#DDE3E8]'
-                : 'bg-[#3A0F34]/95 border-[#EAAA00]/45 text-[#DDE3E8]'
+                ? 'bg-[#0A0A0A]/95 border-[#FF2D95]/70 text-[#FFFFFF]'
+                : 'bg-[#0A0A0A]/95 border-[#007BA7]/60 text-[#FFFFFF]'
             }`}
           >
             {t.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-[#EAAA00] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#007BA7] shrink-0 mt-0.5" />
             ) : t.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-[#EAAA00] shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#FF2D95] shrink-0 mt-0.5" />
             ) : (
-              <Info className="w-4 h-4 text-[#EAAA00] shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 text-[#007BA7] shrink-0 mt-0.5" />
             )}
             <div className="flex-1 min-w-0">
-              {t.title && <div className="font-heading font-bold text-sm text-[#EAAA00] mb-0.5">{t.title}</div>}
-              <div className="leading-relaxed">{t.message}</div>
+              {t.title && <div className="font-heading font-bold text-sm text-[#FF2D95] mb-0.5">{t.title}</div>}
+              <div className="leading-relaxed text-[#FFFFFF]">{t.message}</div>
             </div>
             <button
               type="button"
               onClick={() => removeToast(t.id)}
-              className="text-[#DDE3E8]/60 hover:text-[#EAAA00] p-0.5"
+              className="text-[#B0B0B0] hover:text-[#FF2D95] p-0.5"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />

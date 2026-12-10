@@ -22,13 +22,13 @@ export default function Navbar() {
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 lg:px-10 pt-3">
-      <nav className="max-w-7xl mx-auto rounded-2xl glass-panel-aubergine px-4 sm:px-6 py-3 flex items-center justify-between">
+      <nav className="max-w-7xl mx-auto rounded-2xl glass-panel border border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between shadow-glass">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-          <span className="w-9 h-9 rounded-xl bg-[#EAAA00] flex items-center justify-center text-[#3A0F34] shadow-marigold transition-transform duration-200 group-hover:scale-105">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D95] flex items-center justify-center text-[#FFFFFF] shadow-blueGlow transition-transform duration-200 group-hover:scale-105">
             <Sparkles className="w-5 h-5" />
           </span>
-          <span className="font-heading font-bold text-lg tracking-tight text-[#DDE3E8]">
-            Club <span className="text-[#EAAA00]">Connect</span>
+          <span className="font-heading font-bold text-lg tracking-tight text-[#FFFFFF]">
+            Club <span className="text-[#007BA7]">Connect</span>
           </span>
         </Link>
 
@@ -43,14 +43,14 @@ export default function Navbar() {
                 to={item.to}
                 className={`relative py-1 transition-colors duration-200 whitespace-nowrap ${
                   active
-                    ? 'text-[#EAAA00] font-semibold'
-                    : 'text-[#DDE3E8]/85 hover:text-[#EAAA00]'
+                    ? 'text-[#007BA7] font-semibold'
+                    : 'text-[#B0B0B0] hover:text-[#FFFFFF]'
                 }`}
               >
                 {item.label}
                 <span
-                  className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#EAAA00] transition-transform duration-200 origin-left ${
-                    active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-[#007BA7] to-[#FF2D95] transition-transform duration-200 origin-left ${
+                    active ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
               </Link>
@@ -63,13 +63,13 @@ export default function Navbar() {
             <>
               <Link
                 to={getHomeRouteForRole(user.role)}
-                className="px-4 py-2 rounded-xl btn-marigold text-xs sm:text-sm"
+                className="px-4 py-2 rounded-xl btn-cerulean text-xs sm:text-sm"
               >
                 Dashboard
               </Link>
               <button
                 onClick={logout}
-                className="px-3.5 py-2 rounded-xl border border-[#DDE3E8]/25 text-[#DDE3E8] hover:border-[#EAAA00] hover:text-[#EAAA00] transition text-xs sm:text-sm"
+                className="px-3.5 py-2 rounded-xl btn-dark text-xs sm:text-sm"
               >
                 Logout
               </button>
@@ -78,13 +78,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="px-3.5 py-2 rounded-xl text-[#DDE3E8] hover:text-[#EAAA00] transition"
+                className="px-3.5 py-2 rounded-xl text-[#B0B0B0] hover:text-[#007BA7] transition"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 rounded-xl btn-marigold text-xs sm:text-sm"
+                className="px-4 py-2 rounded-xl btn-cerulean text-xs sm:text-sm"
               >
                 Get Started
               </Link>
@@ -95,7 +95,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="xl:hidden p-2 rounded-xl border border-[#DDE3E8]/25 text-[#DDE3E8] hover:border-[#EAAA00] hover:text-[#EAAA00] transition"
+          className="xl:hidden p-2 rounded-xl border border-white/15 text-[#FFFFFF] hover:border-[#007BA7] hover:text-[#007BA7] transition"
           aria-label="Toggle navigation menu"
         >
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -103,7 +103,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div className="xl:hidden max-w-7xl mx-auto mt-2 rounded-2xl glass-panel-aubergine p-4 flex flex-col gap-1.5 font-nav text-sm shadow-2xl">
+        <div className="xl:hidden max-w-7xl mx-auto mt-2 rounded-2xl glass-panel p-4 flex flex-col gap-1.5 font-nav text-sm shadow-2xl">
           {navItems.map((item) => {
             const active = location.pathname === item.to;
             return (
@@ -113,21 +113,21 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className={`px-3 py-2.5 rounded-xl transition ${
                   active
-                    ? 'bg-[#EAAA00] text-[#3A0F34] font-bold'
-                    : 'text-[#DDE3E8] hover:bg-[#DDE3E8]/10 hover:text-[#EAAA00]'
+                    ? 'bg-[#007BA7] text-[#FFFFFF] font-semibold shadow-blueGlow'
+                    : 'text-[#B0B0B0] hover:bg-white/5 hover:text-[#FFFFFF]'
                 }`}
               >
                 {item.label}
               </Link>
             );
           })}
-          <div className="border-t border-[#DDE3E8]/15 my-1.5 pt-2.5 flex flex-col gap-2">
+          <div className="border-t border-white/10 my-1.5 pt-2.5 flex flex-col gap-2">
             {user ? (
               <>
                 <Link
                   to={getHomeRouteForRole(user.role)}
                   onClick={() => setOpen(false)}
-                  className="px-3 py-2.5 rounded-xl btn-marigold text-center"
+                  className="px-3 py-2.5 rounded-xl btn-cerulean text-center"
                 >
                   Open Dashboard
                 </Link>
@@ -136,7 +136,7 @@ export default function Navbar() {
                     setOpen(false);
                     logout();
                   }}
-                  className="px-3 py-2.5 rounded-xl border border-[#DDE3E8]/25 text-[#DDE3E8]"
+                  className="px-3 py-2.5 rounded-xl btn-dark text-center"
                 >
                   Logout
                 </button>
@@ -146,14 +146,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="px-3 py-2.5 rounded-xl border border-[#DDE3E8]/25 text-center text-[#DDE3E8]"
+                  className="px-3 py-2.5 rounded-xl btn-dark text-center"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setOpen(false)}
-                  className="px-3 py-2.5 rounded-xl btn-marigold text-center"
+                  className="px-3 py-2.5 rounded-xl btn-cerulean text-center"
                 >
                   Get Started
                 </Link>

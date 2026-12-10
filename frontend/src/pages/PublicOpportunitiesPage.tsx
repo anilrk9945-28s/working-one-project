@@ -275,13 +275,13 @@ export default function PublicOpportunitiesPage() {
       <article
         key={`${highlight ? 'rec' : 'all'}-${opp.id}`}
         className={`glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-4 ${
-          highlight ? 'border-[#EAAA00] ring-1 ring-[#EAAA00]/30' : ''
+          highlight ? 'border-[#FF2D95]/60 ring-1 ring-[#FF2D95]/30' : ''
         }`}
       >
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-lg bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-xs font-bold">
                 {opp.category}
               </span>
               {opp.application_status && <StatusBadge status={opp.application_status} />}
@@ -292,8 +292,8 @@ export default function PublicOpportunitiesPage() {
                 onClick={() => toggleSave(opp.id)}
                 className={`p-2 rounded-xl border transition ${
                   opp.is_saved
-                    ? 'bg-[#EAAA00] border-[#EAAA00] text-[#3A0F34]'
-                    : 'border-[#3A0F34]/20 text-[#3A0F34]/70 hover:border-[#EAAA00]'
+                    ? 'bg-[#FF2D95] border-[#FF2D95] text-[#FFFFFF]'
+                    : 'border-white/15 text-[#B0B0B0] hover:border-[#007BA7] hover:text-[#FFFFFF]'
                 }`}
                 aria-label="Save Opportunity"
                 title={opp.is_saved ? 'Saved' : 'Save Opportunity'}
@@ -303,17 +303,17 @@ export default function PublicOpportunitiesPage() {
             )}
           </div>
 
-          <h2 className="font-heading font-extrabold text-xl text-[#3A0F34] leading-snug">
+          <h2 className="font-heading font-extrabold text-xl text-[#FFFFFF] leading-snug">
             {opp.title}
           </h2>
-          <p className="text-xs font-bold text-[#3A0F34]/75">{opp.organizer}</p>
-          <p className="text-xs sm:text-sm text-[#3A0F34]/80 leading-relaxed line-clamp-3">
+          <p className="text-xs font-bold text-[#007BA7]">{opp.organizer}</p>
+          <p className="text-xs sm:text-sm text-[#B0B0B0] leading-relaxed line-clamp-3">
             {opp.description}
           </p>
 
           {opp.matched_reasons && opp.matched_reasons.length > 0 && (
-            <div className="rounded-xl bg-[#3A0F34] text-[#DDE3E8] px-3 py-2 text-[11px]">
-              <span className="text-[#EAAA00] font-bold">Matched for you: </span>
+            <div className="rounded-xl bg-[#007BA7]/15 border border-[#007BA7]/40 text-[#FFFFFF] px-3 py-2 text-[11px]">
+              <span className="text-[#FF2D95] font-bold">Matched for you: </span>
               {opp.matched_reasons.join(' · ')}
             </div>
           )}
@@ -322,7 +322,7 @@ export default function PublicOpportunitiesPage() {
             {(opp.required_skills || []).map((sk) => (
               <span
                 key={sk}
-                className="px-2 py-0.5 rounded-md bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[11px] font-medium text-[#3A0F34]"
+                className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-[#FFFFFF]"
               >
                 {sk}
               </span>
@@ -330,15 +330,15 @@ export default function PublicOpportunitiesPage() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#3A0F34]/12 space-y-3 text-xs text-[#3A0F34]/80">
+        <div className="pt-4 border-t border-white/10 space-y-3 text-xs text-[#B0B0B0]">
           <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
             <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#3A0F34]" />
+              <MapPin className="w-3.5 h-3.5 text-[#007BA7]" />
               {opp.mode}
               {opp.location ? ` · ${opp.location}` : ''}
             </span>
-            <span className="flex items-center gap-1 font-bold text-[#3A0F34]">
-              <Calendar className="w-3.5 h-3.5 text-[#EAAA00]" /> Due {opp.registration_deadline}
+            <span className="flex items-center gap-1 font-bold text-[#FFFFFF]">
+              <Calendar className="w-3.5 h-3.5 text-[#FF2D95]" /> Due {opp.registration_deadline}
             </span>
           </div>
 
@@ -349,10 +349,10 @@ export default function PublicOpportunitiesPage() {
               onClick={() => handleApply(opp)}
               className={`flex-1 py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
                 isApplied
-                  ? 'bg-[#3A0F34] text-[#EAAA00] cursor-default'
+                  ? 'bg-[#FF2D95]/20 border border-[#FF2D95]/50 text-[#FFFFFF] cursor-default'
                   : opp.is_expired
-                  ? 'bg-[#3A0F34]/15 text-[#3A0F34]/50 cursor-not-allowed'
-                  : 'btn-marigold'
+                  ? 'bg-white/5 text-[#B0B0B0]/50 cursor-not-allowed'
+                  : 'btn-cerulean'
               }`}
             >
               {isApplying ? (
@@ -362,7 +362,7 @@ export default function PublicOpportunitiesPage() {
                 </>
               ) : isApplied ? (
                 <>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#FF2D95]" />
                   <span>{opp.application_status || 'Applied'}</span>
                 </>
               ) : (
@@ -379,8 +379,8 @@ export default function PublicOpportunitiesPage() {
                 onClick={() => toggleSave(opp.id)}
                 className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
                   opp.is_saved
-                    ? 'bg-[#3A0F34] border-[#3A0F34] text-[#EAAA00]'
-                    : 'border-[#3A0F34]/25 bg-white/40 text-[#3A0F34] hover:border-[#EAAA00]'
+                    ? 'bg-[#FF2D95] border-[#FF2D95] text-[#FFFFFF]'
+                    : 'btn-dark'
                 }`}
               >
                 {opp.is_saved ? 'Saved' : 'Save'}
@@ -392,7 +392,7 @@ export default function PublicOpportunitiesPage() {
                 href={opp.registration_link}
                 target="_blank"
                 rel="noreferrer"
-                className="p-2.5 rounded-xl border border-[#3A0F34]/25 text-[#3A0F34] hover:border-[#EAAA00]"
+                className="p-2.5 rounded-xl btn-dark"
                 title="Open external link"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -405,19 +405,19 @@ export default function PublicOpportunitiesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF]">
       <Navbar />
 
-      <div className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+      <div className="hero-jet-gradient border-b border-white/10 pt-32 pb-12 px-4 sm:px-6 lg:px-10">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAAA00]/20 border border-[#EAAA00]/50 text-[#EAAA00] text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-xs font-bold">
               Career, Competitions &amp; Events
             </span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-2">
-              Campus &amp; Career <span className="text-[#EAAA00]">Opportunities</span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-2 text-[#FFFFFF]">
+              Campus &amp; Career <span className="text-[#007BA7]">Opportunities</span>
             </h1>
-            <p className="text-sm text-[#DDE3E8]/80 mt-1 max-w-2xl">
+            <p className="text-sm text-[#B0B0B0] mt-1 max-w-2xl">
               Internships, hackathons, coding &amp; sports competitions, workshops, and career
               programmes with automatic coordinator routing and application tracking.
             </p>
@@ -429,16 +429,16 @@ export default function PublicOpportunitiesPage() {
                 <button
                   type="button"
                   onClick={() => setShowHistoryDrawer((v) => !v)}
-                  className="px-4 py-2.5 rounded-xl border border-[#DDE3E8]/30 bg-[#DDE3E8]/10 hover:border-[#EAAA00] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl btn-dark text-xs inline-flex items-center gap-1.5"
                 >
-                  <History className="w-3.5 h-3.5 text-[#EAAA00]" />
+                  <History className="w-3.5 h-3.5 text-[#007BA7]" />
                   <span>My Applications ({myApps.length})</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleEmailDigest}
                   disabled={sendingDigest}
-                  className="px-4 py-2.5 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{sendingDigest ? 'Sending...' : 'Email Matches'}</span>
@@ -454,11 +454,11 @@ export default function PublicOpportunitiesPage() {
           <div
             className={`p-4 rounded-2xl text-xs sm:text-sm border flex items-start gap-2.5 font-medium ${
               actionBanner.type === 'ok'
-                ? 'bg-[#3A0F34] border-[#EAAA00]/60 text-[#DDE3E8]'
-                : 'glass-panel border-[#EAAA00] text-[#3A0F34]'
+                ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
             }`}
           >
-            <AlertCircle className="w-4 h-4 text-[#EAAA00] shrink-0 mt-0.5" />
+            <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${actionBanner.type === 'ok' ? 'text-[#007BA7]' : 'text-[#FF2D95]'}`} />
             <span>{actionBanner.text}</span>
           </div>
         )}
@@ -466,15 +466,15 @@ export default function PublicOpportunitiesPage() {
         {showHistoryDrawer && user?.role === 'student' && (
           <section className="glass-panel rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading font-bold text-lg flex items-center gap-2 text-[#3A0F34]">
-                <Clock className="w-4 h-4 text-[#EAAA00]" /> My Opportunity Application History
+              <h2 className="font-heading font-bold text-lg flex items-center gap-2 text-[#FFFFFF]">
+                <Clock className="w-4 h-4 text-[#007BA7]" /> My Opportunity Application History
               </h2>
-              <Link to="/history" className="text-xs font-bold text-[#3A0F34] hover:text-[#EAAA00]">
+              <Link to="/history" className="text-xs font-bold text-[#007BA7] hover:text-[#FF2D95]">
                 Full History Page →
               </Link>
             </div>
             {myApps.length === 0 ? (
-              <p className="text-xs text-[#3A0F34]/70">
+              <p className="text-xs text-[#B0B0B0]">
                 You have not applied to any opportunities yet.
               </p>
             ) : (
@@ -482,18 +482,18 @@ export default function PublicOpportunitiesPage() {
                 {myApps.map((app) => (
                   <div
                     key={app.id}
-                    className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between gap-3"
+                    className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#3A0F34] truncate">
+                      <div className="font-bold text-sm text-[#FFFFFF] truncate">
                         {app.opportunity_title}
                       </div>
-                      <div className="text-[11px] text-[#3A0F34]/70 mt-0.5">
+                      <div className="text-[11px] text-[#B0B0B0] mt-0.5">
                         {app.opportunity_category} · Applied{' '}
                         {new Date(app.applied_at).toLocaleDateString()}
                       </div>
                       {app.coordinator_email && (
-                        <div className="text-[11px] font-semibold text-[#3A0F34] mt-0.5 truncate">
+                        <div className="text-[11px] font-semibold text-[#007BA7] mt-0.5 truncate">
                           Coordinator: {app.coordinator_email} (
                           {app.coordinator_email_sent ? 'Notified' : 'Pending SMTP'})
                         </div>
@@ -510,19 +510,19 @@ export default function PublicOpportunitiesPage() {
         {/* Search & Filters */}
         <div className="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
           <div className="relative sm:col-span-2">
-            <Search className="w-4 h-4 text-[#3A0F34]/60 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#B0B0B0] absolute left-3.5 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search internships, hackathons, cricket, coding, workshops..."
-              className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:outline-none focus:border-[#EAAA00]"
+              className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 focus:outline-none focus:border-[#007BA7]"
             />
           </div>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+            className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs font-medium text-[#FFFFFF] outline-none focus:border-[#007BA7]"
           >
             <option value="">All Categories</option>
             {OPP_CATEGORIES.map((c) => (
@@ -534,7 +534,7 @@ export default function PublicOpportunitiesPage() {
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            className="rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+            className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs font-medium text-[#FFFFFF] outline-none focus:border-[#007BA7]"
           >
             <option value="">All Modes</option>
             <option value="Online">Online</option>
@@ -545,7 +545,7 @@ export default function PublicOpportunitiesPage() {
             <select
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="flex-1 rounded-xl bg-[#DDE3E8] border border-[#3A0F34]/20 px-3 py-2.5 text-xs font-medium text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="flex-1 rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs font-medium text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               <option value="">All Deadlines</option>
               <option value="this_week">Due This Week</option>
@@ -555,7 +555,7 @@ export default function PublicOpportunitiesPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-3 py-2.5 rounded-xl border border-[#3A0F34]/25 text-xs text-[#3A0F34] hover:border-[#EAAA00] inline-flex items-center gap-1"
+                className="px-3 py-2.5 rounded-xl btn-dark text-xs inline-flex items-center gap-1"
                 title="Reset filters"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -568,8 +568,8 @@ export default function PublicOpportunitiesPage() {
         {user?.role === 'student' && recommended.length > 0 && !hasFilters && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#EAAA00]" />
-              <h2 className="font-heading font-extrabold text-xl text-[#3A0F34]">
+              <Sparkles className="w-5 h-5 text-[#FF2D95]" />
+              <h2 className="font-heading font-extrabold text-xl text-[#FFFFFF]">
                 Matched Opportunities for Your Skills &amp; Interests
               </h2>
             </div>
@@ -582,7 +582,7 @@ export default function PublicOpportunitiesPage() {
         {/* All Opportunities */}
         <section className="space-y-4">
           {user?.role === 'student' && recommended.length > 0 && !hasFilters && (
-            <h2 className="font-heading font-extrabold text-xl text-[#3A0F34]">
+            <h2 className="font-heading font-extrabold text-xl text-[#FFFFFF]">
               All Active Opportunities
             </h2>
           )}
@@ -592,7 +592,7 @@ export default function PublicOpportunitiesPage() {
             <CardGridSkeleton count={6} />
           ) : opportunities.length === 0 ? (
             <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-              <p className="text-[#3A0F34] font-semibold">
+              <p className="text-[#FFFFFF] font-semibold">
                 {hasFilters
                   ? 'No opportunities match your selected filters.'
                   : 'No active opportunities posted right now.'}
@@ -601,7 +601,7 @@ export default function PublicOpportunitiesPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="px-5 py-2.5 rounded-xl btn-marigold text-xs"
+                  className="px-5 py-2.5 rounded-xl btn-cerulean text-xs"
                 >
                   Show All Opportunities
                 </button>

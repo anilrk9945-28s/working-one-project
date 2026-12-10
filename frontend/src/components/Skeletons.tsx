@@ -16,7 +16,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
             <div className="h-3.5 w-full rounded skeleton-shimmer" />
             <div className="h-3.5 w-5/6 rounded skeleton-shimmer" />
           </div>
-          <div className="pt-3 border-t border-[#3A0F34]/10 flex justify-between">
+          <div className="pt-3 border-t border-white/10 flex justify-between">
             <div className="h-4 w-24 rounded skeleton-shimmer" />
             <div className="h-4 w-24 rounded skeleton-shimmer" />
           </div>
@@ -28,7 +28,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
 
 export function PageLoader() {
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34] pt-28 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF] pt-28 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto space-y-6">
       <div className="h-10 w-64 rounded-xl skeleton-shimmer" />
       <div className="h-5 w-96 max-w-full rounded-lg skeleton-shimmer" />
       <CardGridSkeleton count={6} />
@@ -44,18 +44,18 @@ export function ErrorRetryBanner({
   onRetry: () => void;
 }) {
   return (
-    <div className="glass-panel rounded-3xl p-8 border-[#3A0F34]/25 text-center space-y-4 max-w-xl mx-auto">
-      <div className="w-12 h-12 rounded-2xl bg-[#3A0F34] flex items-center justify-center mx-auto text-[#EAAA00]">
+    <div className="glass-panel rounded-3xl p-8 border-[#FF2D95]/35 text-center space-y-4 max-w-xl mx-auto">
+      <div className="w-12 h-12 rounded-2xl bg-[#FF2D95]/15 border border-[#FF2D95]/40 flex items-center justify-center mx-auto text-[#FF2D95]">
         <AlertTriangle className="w-6 h-6" />
       </div>
       <div className="space-y-1">
-        <h3 className="font-heading font-bold text-lg text-[#3A0F34]">Unable to Load Data</h3>
-        <p className="text-xs sm:text-sm text-[#3A0F34]/75">{message}</p>
+        <h3 className="font-heading font-bold text-lg text-[#FFFFFF]">Unable to Load Data</h3>
+        <p className="text-xs sm:text-sm text-[#B0B0B0]">{message}</p>
       </div>
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-marigold text-xs"
+        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-cerulean text-xs"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         <span>Retry Now</span>

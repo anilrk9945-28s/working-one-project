@@ -3,26 +3,26 @@ interface StatusBadgeProps {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  Open: 'bg-[#EAAA00]/20 text-[#3A0F34] border-[#EAAA00]/60',
-  Approved: 'bg-[#3A0F34] text-[#EAAA00] border-[#3A0F34]',
-  Verified: 'bg-[#3A0F34] text-[#EAAA00] border-[#3A0F34]',
-  Selected: 'bg-[#EAAA00] text-[#3A0F34] border-[#EAAA00] font-bold',
-  Accepted: 'bg-[#EAAA00] text-[#3A0F34] border-[#EAAA00] font-bold',
-  Applied: 'bg-[#3A0F34]/15 text-[#3A0F34] border-[#3A0F34]/30',
-  Resolved: 'bg-[#3A0F34] text-[#DDE3E8] border-[#3A0F34]',
-  Shortlisted: 'bg-[#EAAA00]/25 text-[#3A0F34] border-[#EAAA00]/70',
-  'Under Review': 'bg-[#3A0F34]/12 text-[#3A0F34] border-[#3A0F34]/25',
-  'In Review': 'bg-[#3A0F34]/12 text-[#3A0F34] border-[#3A0F34]/25',
-  Pending: 'bg-[#EAAA00]/15 text-[#3A0F34] border-[#EAAA00]/45',
-  Closed: 'bg-[#3A0F34]/10 text-[#3A0F34]/75 border-[#3A0F34]/20',
-  Filled: 'bg-[#3A0F34]/20 text-[#3A0F34] border-[#3A0F34]/35',
-  Withdrawn: 'bg-[#3A0F34]/10 text-[#3A0F34]/60 border-[#3A0F34]/15',
-  Dismissed: 'bg-[#3A0F34]/10 text-[#3A0F34]/60 border-[#3A0F34]/15',
-  Rejected: 'bg-[#3A0F34]/85 text-[#DDE3E8] border-[#3A0F34]',
+  Open: 'bg-[#007BA7]/20 text-[#FFFFFF] border-[#007BA7]/60',
+  Approved: 'bg-[#007BA7] text-[#FFFFFF] border-[#007BA7]',
+  Verified: 'bg-[#007BA7] text-[#FFFFFF] border-[#007BA7]',
+  Selected: 'bg-[#FF2D95] text-[#FFFFFF] border-[#FF2D95] font-bold',
+  Accepted: 'bg-[#FF2D95] text-[#FFFFFF] border-[#FF2D95] font-bold',
+  Applied: 'bg-[#007BA7]/20 text-[#FFFFFF] border-[#007BA7]/45',
+  Resolved: 'bg-[#007BA7]/25 text-[#FFFFFF] border-[#007BA7]/60',
+  Shortlisted: 'bg-[#FF2D95]/20 text-[#FFFFFF] border-[#FF2D95]/60',
+  'Under Review': 'bg-white/10 text-[#B0B0B0] border-white/20',
+  'In Review': 'bg-white/10 text-[#B0B0B0] border-white/20',
+  Pending: 'bg-[#007BA7]/15 text-[#B0B0B0] border-[#007BA7]/40',
+  Closed: 'bg-white/5 text-[#B0B0B0] border-white/15',
+  Filled: 'bg-white/10 text-[#FFFFFF] border-white/25',
+  Withdrawn: 'bg-white/5 text-[#B0B0B0] border-white/10',
+  Dismissed: 'bg-white/5 text-[#B0B0B0] border-white/10',
+  Rejected: 'bg-[#FF2D95]/15 text-[#FF2D95] border-[#FF2D95]/45',
 };
 
 export default function StatusBadge({ status }: StatusBadgeProps) {
-  const cls = STATUS_STYLES[status] || 'bg-[#3A0F34]/10 text-[#3A0F34] border-[#3A0F34]/25';
+  const cls = STATUS_STYLES[status] || 'bg-white/10 text-[#FFFFFF] border-white/20';
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}`}

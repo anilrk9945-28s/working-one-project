@@ -67,7 +67,7 @@ export default function ClubHeadApplicantsPage() {
     >
       <div className="space-y-6">
         {msg && (
-          <div className="p-3 rounded-xl bg-[#3A0F34] border border-[#3A0F34] text-[#DDE3E8] text-xs font-medium">
+          <div className="p-3 rounded-xl bg-[#007BA7]/15 border border-[#007BA7]/50 text-[#FFFFFF] text-xs font-medium">
             {msg}
           </div>
         )}
@@ -77,7 +77,7 @@ export default function ClubHeadApplicantsPage() {
             <select
               value={selectedClubId ?? ''}
               onChange={(e) => setSelectedClubId(Number(e.target.value))}
-              className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-xs font-bold text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-xs font-bold text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               {clubs.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -87,14 +87,14 @@ export default function ClubHeadApplicantsPage() {
             </select>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#3A0F34]/50 absolute left-3 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#B0B0B0] absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && loadApplications()}
                 placeholder="Search student..."
-                className="pl-8 pr-3 py-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="pl-8 pr-3 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
 
@@ -104,13 +104,13 @@ export default function ClubHeadApplicantsPage() {
               onChange={(e) => setSkillFilter(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadApplications()}
               placeholder="Filter skill (e.g. Python)"
-              className="px-3 py-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               <option value="">All Statuses</option>
               {['Pending', 'Under Review', 'Shortlisted', 'Selected', 'Rejected', 'Withdrawn'].map(
@@ -125,7 +125,7 @@ export default function ClubHeadApplicantsPage() {
             <button
               type="button"
               onClick={loadApplications}
-              className="px-3.5 py-2 rounded-xl btn-marigold font-bold text-xs"
+              className="px-3.5 py-2 rounded-xl btn-cerulean font-bold text-xs"
             >
               Apply
             </button>
@@ -135,24 +135,24 @@ export default function ClubHeadApplicantsPage() {
             <button
               type="button"
               onClick={() => setShowCompare((v) => !v)}
-              className="px-4 py-2 rounded-xl btn-aubergine font-bold text-xs flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl btn-rose font-bold text-xs flex items-center gap-1.5"
             >
-              <Columns2 className="w-3.5 h-3.5 text-[#EAAA00]" /> Compare ({compareIds.length})
+              <Columns2 className="w-3.5 h-3.5" /> Compare ({compareIds.length})
             </button>
           )}
         </div>
 
         {/* Side-by-Side Comparison Panel */}
         {showCompare && comparedApps.length >= 2 && (
-          <section className="glass-panel rounded-3xl p-6 space-y-4 border-[#EAAA00]/60">
+          <section className="glass-panel-accent rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+              <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
                 Side-by-Side Applicant Comparison
               </h2>
               <button
                 type="button"
                 onClick={() => setShowCompare(false)}
-                className="text-xs font-semibold text-[#3A0F34]/70 hover:text-[#3A0F34]"
+                className="text-xs font-semibold text-[#B0B0B0] hover:text-[#FFFFFF]"
               >
                 Close Comparison
               </button>
@@ -161,15 +161,15 @@ export default function ClubHeadApplicantsPage() {
               {comparedApps.map((app) => (
                 <div
                   key={app.id}
-                  className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 space-y-2 text-xs text-[#3A0F34]"
+                  className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-2 text-xs text-[#FFFFFF]"
                 >
-                  <div className="font-heading font-bold text-base text-[#3A0F34]">
+                  <div className="font-heading font-bold text-base text-[#FFFFFF]">
                     {app.student?.full_name}
                   </div>
-                  <div className="text-[#3A0F34]/70">
+                  <div className="text-[#B0B0B0]">
                     {app.student?.department} · {app.student?.academic_year}
                   </div>
-                  <div>Role: {app.position_title}</div>
+                  <div>Role: <span className="text-[#007BA7] font-semibold">{app.position_title}</span></div>
                   <div>Availability: {app.student?.weekly_availability_hours || 0} hrs/week</div>
                   <div>
                     Skills:{' '}
@@ -179,9 +179,11 @@ export default function ClubHeadApplicantsPage() {
                   </div>
                   <div>
                     Verified Certs:{' '}
-                    {(app.student?.certificates || []).filter(
-                      (c) => c.verification_status === 'Verified'
-                    ).length}
+                    <span className="text-[#FF2D95] font-semibold">
+                      {(app.student?.certificates || []).filter(
+                        (c) => c.verification_status === 'Verified'
+                      ).length}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -191,7 +193,7 @@ export default function ClubHeadApplicantsPage() {
 
         {/* Applicant List */}
         {applications.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
+          <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#B0B0B0]">
             No applications match your filter criteria.
           </div>
         ) : (
@@ -204,22 +206,22 @@ export default function ClubHeadApplicantsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading font-bold text-xl text-[#3A0F34]">
+                        <h3 className="font-heading font-bold text-xl text-[#FFFFFF]">
                           {stu?.full_name}
                         </h3>
                         <StatusBadge status={app.status} />
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#3A0F34] text-[#EAAA00] font-semibold text-xs">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#007BA7]/20 border border-[#007BA7]/45 text-[#FFFFFF] font-semibold text-xs">
                           {app.position_title}
                         </span>
                       </div>
-                      <p className="text-xs text-[#3A0F34]/70 mt-1">
+                      <p className="text-xs text-[#B0B0B0] mt-1">
                         {stu?.email} · {stu?.department || 'Dept N/A'} ·{' '}
                         {stu?.academic_year || 'Year N/A'} ·{' '}
                         {stu?.weekly_availability_hours || 0} hrs/week
                       </p>
                     </div>
 
-                    <label className="flex items-center gap-2 text-xs font-medium text-[#3A0F34]/80 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs font-medium text-[#B0B0B0] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isSelectedCompare}
@@ -230,13 +232,13 @@ export default function ClubHeadApplicantsPage() {
                               : prev.filter((x) => x !== app.id)
                           )
                         }
-                        className="accent-[#3A0F34]"
+                        className="accent-[#007BA7]"
                       />
                       Select to compare
                     </label>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#3A0F34]/85 bg-[#3A0F34]/5 rounded-2xl p-3.5 border border-[#3A0F34]/12">
+                  <p className="text-xs sm:text-sm text-[#FFFFFF] bg-white/[0.03] rounded-2xl p-3.5 border border-white/10">
                     {app.short_introduction}
                   </p>
 
@@ -246,7 +248,7 @@ export default function ClubHeadApplicantsPage() {
                       {(stu?.skills || []).map((s) => (
                         <span
                           key={s.id}
-                          className="px-2.5 py-1 rounded-lg bg-[#EAAA00]/20 border border-[#EAAA00]/50 text-[#3A0F34] font-semibold"
+                          className="px-2.5 py-1 rounded-lg bg-[#007BA7]/20 border border-[#007BA7]/45 text-[#FFFFFF] font-semibold"
                         >
                           {s.skill_name} · {s.proficiency}
                         </span>
@@ -258,7 +260,7 @@ export default function ClubHeadApplicantsPage() {
                           href={app.portfolio_link}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#3A0F34] font-bold hover:text-[#EAAA00] flex items-center gap-1"
+                          className="text-[#007BA7] font-bold hover:text-[#FF2D95] flex items-center gap-1"
                         >
                           Portfolio <ExternalLink className="w-3 h-3" />
                         </a>
@@ -268,7 +270,7 @@ export default function ClubHeadApplicantsPage() {
                           href={stu.github_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#3A0F34] font-bold hover:text-[#EAAA00] flex items-center gap-1"
+                          className="text-[#007BA7] font-bold hover:text-[#FF2D95] flex items-center gap-1"
                         >
                           GitHub <ExternalLink className="w-3 h-3" />
                         </a>
@@ -278,9 +280,9 @@ export default function ClubHeadApplicantsPage() {
 
                   {/* Student Certificates */}
                   {stu?.certificates && stu.certificates.length > 0 && (
-                    <div className="space-y-1.5 pt-2 border-t border-[#3A0F34]/12">
-                      <div className="text-[11px] uppercase tracking-wider font-semibold text-[#3A0F34]/65 flex items-center gap-1">
-                        <Award className="w-3.5 h-3.5 text-[#EAAA00]" /> Student Certificates
+                    <div className="space-y-1.5 pt-2 border-t border-white/10">
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-[#B0B0B0] flex items-center gap-1">
+                        <Award className="w-3.5 h-3.5 text-[#FF2D95]" /> Student Certificates
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {stu.certificates.map((cert) => (
@@ -288,9 +290,9 @@ export default function ClubHeadApplicantsPage() {
                             key={cert.id}
                             type="button"
                             onClick={() => setPreviewCert(cert)}
-                            className="px-3 py-1.5 rounded-xl bg-white/75 border border-[#3A0F34]/15 hover:border-[#EAAA00] text-xs font-medium text-[#3A0F34] flex items-center gap-2 transition"
+                            className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/15 hover:border-[#007BA7] text-xs font-medium text-[#FFFFFF] flex items-center gap-2 transition"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#EAAA00]" />
+                            <Eye className="w-3.5 h-3.5 text-[#007BA7]" />
                             <span>{cert.title}</span>
                             <StatusBadge status={cert.verification_status} />
                           </button>
@@ -301,7 +303,7 @@ export default function ClubHeadApplicantsPage() {
 
                   {/* Review Actions */}
                   {app.status !== 'Withdrawn' && (
-                    <div className="pt-3 border-t border-[#3A0F34]/12 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                    <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                       <input
                         type="text"
                         value={reviewComment[app.id] || ''}
@@ -309,34 +311,34 @@ export default function ClubHeadApplicantsPage() {
                           setReviewComment({ ...reviewComment, [app.id]: e.target.value })
                         }
                         placeholder="Add internal review comment..."
-                        className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                        className="flex-1 rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
                       />
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => updateStatus(app.id, 'Under Review')}
-                          className="px-3 py-2 rounded-xl bg-[#3A0F34]/10 hover:bg-[#3A0F34]/20 text-[#3A0F34] font-semibold text-xs transition"
+                          className="px-3 py-2 rounded-xl btn-dark text-xs font-semibold transition"
                         >
                           Under Review
                         </button>
                         <button
                           type="button"
                           onClick={() => updateStatus(app.id, 'Shortlisted')}
-                          className="px-3 py-2 rounded-xl btn-aubergine text-xs font-semibold"
+                          className="px-3 py-2 rounded-xl bg-[#007BA7]/25 border border-[#007BA7]/50 text-[#FFFFFF] hover:bg-[#007BA7] text-xs font-semibold transition"
                         >
                           Shortlist
                         </button>
                         <button
                           type="button"
                           onClick={() => updateStatus(app.id, 'Selected')}
-                          className="px-3 py-2 rounded-xl btn-marigold text-xs font-bold flex items-center gap-1"
+                          className="px-3 py-2 rounded-xl btn-cerulean text-xs font-bold flex items-center gap-1"
                         >
                           <CheckCircle className="w-3.5 h-3.5" /> Select
                         </button>
                         <button
                           type="button"
                           onClick={() => updateStatus(app.id, 'Rejected')}
-                          className="px-3 py-2 rounded-xl border border-[#3A0F34]/25 text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8] font-semibold text-xs transition"
+                          className="px-3 py-2 rounded-xl border border-[#FF2D95]/40 text-[#FF2D95] hover:bg-[#FF2D95] hover:text-[#FFFFFF] font-semibold text-xs transition"
                         >
                           Reject
                         </button>

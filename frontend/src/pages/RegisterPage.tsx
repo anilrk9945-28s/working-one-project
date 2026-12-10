@@ -71,71 +71,73 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF] relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#007BA7]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#FF2D95]/10 blur-3xl" />
       <Navbar />
 
-      <main className="relative z-10 max-w-xl mx-auto px-4 pt-28 pb-16">
-        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+      <main className="relative z-10 max-w-xl mx-auto px-4 pt-32 pb-16">
+        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 border-white/15">
           <div>
-            <span className="inline-block px-3 py-1 rounded-full bg-[#3A0F34] text-[#EAAA00] text-[11px] font-bold">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-[11px] font-bold">
               Student Onboarding
             </span>
-            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#3A0F34] mt-2">
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FFFFFF] mt-2">
               Create Your Student Account
             </h1>
-            <p className="text-xs sm:text-sm text-[#3A0F34]/75 mt-1">
+            <p className="text-xs sm:text-sm text-[#B0B0B0] mt-1">
               Build your skill profile, upload certificates, and get matched with college clubs.
             </p>
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-medium">
+            <div className="p-3 rounded-xl bg-[#FF2D95]/15 border border-[#FF2D95]/45 text-[#FFFFFF] text-xs font-medium">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">Full Name *</label>
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">Full Name *</label>
               <input
                 type="text"
                 required
                 value={form.full_name}
                 onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                 placeholder="Priya Nair"
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3.5 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:border-[#007BA7] outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">College Email *</label>
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">College Email *</label>
               <input
                 type="email"
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="priya@college.edu"
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3.5 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:border-[#007BA7] outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">College</label>
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">College</label>
               <input
                 type="text"
                 value={form.college}
                 onChange={(e) => setForm({ ...form, college: e.target.value })}
                 placeholder="Your College"
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3.5 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:border-[#007BA7] outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">Department</label>
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">Department</label>
               <select
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-sm text-[#FFFFFF] focus:border-[#007BA7] outline-none"
               >
                 {DEPARTMENTS.map((d) => (
                   <option key={d} value={d}>
@@ -145,11 +147,11 @@ export default function RegisterPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">Academic Year</label>
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">Academic Year</label>
               <select
                 value={form.academic_year}
                 onChange={(e) => setForm({ ...form, academic_year: e.target.value })}
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-sm text-[#FFFFFF] focus:border-[#007BA7] outline-none"
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
@@ -162,7 +164,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">
                 Password (min 8 chars) *
               </label>
               <input
@@ -171,11 +173,11 @@ export default function RegisterPage() {
                 minLength={8}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3.5 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-[#FFFFFF] focus:border-[#007BA7] outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A0F34] mb-1">
+              <label className="block text-xs font-semibold text-[#FFFFFF] mb-1">
                 Confirm Password *
               </label>
               <input
@@ -184,7 +186,7 @@ export default function RegisterPage() {
                 minLength={8}
                 value={form.confirm_password}
                 onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
-                className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3.5 py-2.5 text-sm text-[#3A0F34] focus:border-[#EAAA00] outline-none"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-[#FFFFFF] focus:border-[#007BA7] outline-none"
               />
             </div>
           </div>
@@ -192,15 +194,15 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl btn-marigold font-nav text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3 rounded-xl btn-cerulean font-nav text-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             <span>{loading ? 'Creating Account...' : 'Create Student Account'}</span>
           </button>
 
-          <p className="text-center text-xs text-[#3A0F34]/75">
+          <p className="text-center text-xs text-[#B0B0B0]">
             Already have an account?{' '}
-            <Link to="/login" className="text-[#3A0F34] hover:text-[#EAAA00] underline font-bold">
+            <Link to="/login" className="text-[#007BA7] hover:text-[#FF2D95] underline font-bold transition">
               Sign in here
             </Link>
           </p>

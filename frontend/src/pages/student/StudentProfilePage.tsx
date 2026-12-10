@@ -207,8 +207,8 @@ export default function StudentProfilePage() {
           <div
             className={`p-3.5 rounded-2xl text-sm font-medium border ${
               status.type === 'ok'
-                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
             }`}
           >
             {status.text}
@@ -216,55 +216,55 @@ export default function StudentProfilePage() {
         )}
 
         <section className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
             Academic &amp; Contact Information
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Full Name</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Full Name</label>
               <input
                 type="text"
                 required
                 value={form.full_name}
                 onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Phone Number</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Phone Number</label>
               <input
                 type="text"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+91 9876543210"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">College</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">College</label>
               <input
                 type="text"
                 value={form.college}
                 onChange={(e) => setForm({ ...form, college: e.target.value })}
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Department</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Department</label>
               <input
                 type="text"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
                 placeholder="CSE"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Academic Year</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Academic Year</label>
               <select
                 value={form.academic_year}
                 onChange={(e) => setForm({ ...form, academic_year: e.target.value })}
-                className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-[#111318] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               >
                 <option value="">Select Year</option>
                 {['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate'].map((y) => (
@@ -275,7 +275,7 @@ export default function StudentProfilePage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 Weekly Availability (Hours)
               </label>
               <input
@@ -286,25 +286,25 @@ export default function StudentProfilePage() {
                 onChange={(e) =>
                   setForm({ ...form, weekly_availability_hours: Number(e.target.value) })
                 }
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+            <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
               Interests (comma-separated, e.g. Dance, Music, Coding, Robotics)
             </label>
             <input
               type="text"
               value={form.interestsText}
               onChange={(e) => setForm({ ...form, interestsText: e.target.value })}
-              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-2">
+            <label className="block text-xs font-semibold text-[#B0B0B0] mb-2">
               Preferred Club Categories
             </label>
             <div className="flex flex-wrap gap-2">
@@ -324,8 +324,8 @@ export default function StudentProfilePage() {
                     }
                     className={`px-3 py-1.5 rounded-xl text-xs border transition ${
                       selected
-                        ? 'bg-[#EAAA00] text-[#3A0F34] border-[#EAAA00] font-bold'
-                        : 'bg-[#3A0F34]/5 border-[#3A0F34]/15 text-[#3A0F34]/80 hover:border-[#EAAA00]'
+                        ? 'bg-[#FF2D95] text-[#FFFFFF] border-[#FF2D95] font-bold'
+                        : 'bg-white/[0.04] border-white/15 text-[#B0B0B0] hover:border-[#007BA7] hover:text-[#FFFFFF]'
                     }`}
                   >
                     {cat}
@@ -338,7 +338,7 @@ export default function StudentProfilePage() {
           <div className={`grid grid-cols-1 ${showGithubField ? 'sm:grid-cols-2' : ''} gap-4`}>
             {showGithubField && (
               <div>
-                <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+                <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                   GitHub Profile URL
                 </label>
                 <input
@@ -346,12 +346,12 @@ export default function StudentProfilePage() {
                   value={form.github_url}
                   onChange={(e) => setForm({ ...form, github_url: e.target.value })}
                   placeholder="https://github.com/username"
-                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
                 />
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 {showGithubField
                   ? 'Portfolio Website'
                   : 'Portfolio / Showcase Link (optional)'}
@@ -365,13 +365,13 @@ export default function StudentProfilePage() {
                     ? 'https://portfolio.dev'
                     : 'https://youtube.com/... or showcase link'
                 }
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+            <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
               Previous Experience &amp; Bio
             </label>
             <textarea
@@ -379,7 +379,7 @@ export default function StudentProfilePage() {
               value={form.previous_experience}
               onChange={(e) => setForm({ ...form, previous_experience: e.target.value })}
               placeholder="Summarize past clubs, hackathons, leadership, or competitions..."
-              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
           </div>
         </section>
@@ -387,25 +387,25 @@ export default function StudentProfilePage() {
         {/* Projects Section */}
         <section className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-lg text-[#3A0F34]">Projects</h2>
+            <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">Projects</h2>
             <button
               type="button"
               onClick={() =>
                 setProjects((p) => [...p, { title: '', description: '', link: '', tech_stack: [] }])
               }
-              className="px-3 py-1.5 rounded-xl btn-aubergine text-xs flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl btn-cerulean text-xs flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5 text-[#EAAA00]" /> Add Project
+              <Plus className="w-3.5 h-3.5" /> Add Project
             </button>
           </div>
           {projects.length === 0 ? (
-            <p className="text-xs text-[#3A0F34]/65">No projects added yet.</p>
+            <p className="text-xs text-[#B0B0B0]">No projects added yet.</p>
           ) : (
             <div className="space-y-3">
               {projects.map((proj, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 space-y-2.5"
+                  className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-2.5"
                 >
                   <div className="flex items-center gap-2">
                     <input
@@ -417,7 +417,7 @@ export default function StudentProfilePage() {
                           prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
                         )
                       }
-                      className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                      className="flex-1 rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
                     />
                     <input
                       type="url"
@@ -428,12 +428,12 @@ export default function StudentProfilePage() {
                           prev.map((item, i) => (i === idx ? { ...item, link: e.target.value } : item))
                         )
                       }
-                      className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                      className="flex-1 rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
                     />
                     <button
                       type="button"
                       onClick={() => setProjects((prev) => prev.filter((_, i) => i !== idx))}
-                      className="p-2 rounded-xl text-[#3A0F34] hover:bg-[#3A0F34]/10"
+                      className="p-2 rounded-xl text-[#B0B0B0] hover:text-[#FF2D95] hover:bg-[#FF2D95]/10"
                       aria-label="Remove project"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -450,7 +450,7 @@ export default function StudentProfilePage() {
                         )
                       )
                     }
-                    className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                    className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
                   />
                 </div>
               ))}
@@ -461,7 +461,7 @@ export default function StudentProfilePage() {
         {/* Availability Schedule Slots */}
         <section className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+            <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
               Weekly Availability Slots
             </h2>
             <button
@@ -478,9 +478,9 @@ export default function StudentProfilePage() {
                   },
                 ])
               }
-              className="px-3 py-1.5 rounded-xl btn-aubergine text-xs flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl btn-cerulean text-xs flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5 text-[#EAAA00]" /> Add Slot
+              <Plus className="w-3.5 h-3.5" /> Add Slot
             </button>
           </div>
           {slots.map((slot, idx) => (
@@ -492,7 +492,7 @@ export default function StudentProfilePage() {
                     prev.map((s, i) => (i === idx ? { ...s, day_of_week: e.target.value } : s))
                   )
                 }
-                className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               >
                 {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(
                   (d) => (
@@ -510,7 +510,7 @@ export default function StudentProfilePage() {
                     prev.map((s, i) => (i === idx ? { ...s, start_time: e.target.value } : s))
                   )
                 }
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
               <input
                 type="time"
@@ -520,7 +520,7 @@ export default function StudentProfilePage() {
                     prev.map((s, i) => (i === idx ? { ...s, end_time: e.target.value } : s))
                   )
                 }
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
               <input
                 type="number"
@@ -534,12 +534,12 @@ export default function StudentProfilePage() {
                     )
                   )
                 }
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               />
               <button
                 type="button"
                 onClick={() => setSlots((prev) => prev.filter((_, i) => i !== idx))}
-                className="px-3 py-2 rounded-xl bg-[#3A0F34]/10 text-[#3A0F34] font-semibold hover:bg-[#3A0F34] hover:text-[#DDE3E8] text-xs transition"
+                className="px-3 py-2 rounded-xl btn-dark hover:border-[#FF2D95] hover:text-[#FF2D95] text-xs transition"
               >
                 Remove
               </button>
@@ -549,12 +549,12 @@ export default function StudentProfilePage() {
 
         {/* Career Goals, Hobbies, Non-Technical Skills & Privacy */}
         <section className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
             Goals, Hobbies &amp; Community Privacy
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 Non-Technical Skills (comma-separated)
               </label>
               <input
@@ -562,11 +562,11 @@ export default function StudentProfilePage() {
                 value={form.nonTechSkillsText}
                 onChange={(e) => setForm({ ...form, nonTechSkillsText: e.target.value })}
                 placeholder="Public Speaking, Leadership, Team Coordination"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 Hobbies (comma-separated)
               </label>
               <input
@@ -574,11 +574,11 @@ export default function StudentProfilePage() {
                 value={form.hobbiesText}
                 onChange={(e) => setForm({ ...form, hobbiesText: e.target.value })}
                 placeholder="Hackathons, Photography, Cricket, Sketching"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 Preferred Activities (comma-separated)
               </label>
               <input
@@ -586,17 +586,17 @@ export default function StudentProfilePage() {
                 value={form.preferredActivitiesText}
                 onChange={(e) => setForm({ ...form, preferredActivitiesText: e.target.value })}
                 placeholder="Weekly Code Jams, ML Workshops, Stage Showcases"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">
                 Experience Level
               </label>
               <select
                 value={form.experience_level}
                 onChange={(e) => setForm({ ...form, experience_level: e.target.value })}
-                className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-[#111318] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -606,27 +606,27 @@ export default function StudentProfilePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Career Goals</label>
+            <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Career Goals</label>
             <input
               type="text"
               value={form.career_goals}
               onChange={(e) => setForm({ ...form, career_goals: e.target.value })}
               placeholder="e.g. Build AI/ML products, join research labs, lead engineering teams"
-              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
           </div>
 
-          <div className="pt-2 border-t border-[#3A0F34]/12 space-y-2">
-            <div className="text-xs font-bold text-[#3A0F34]">
+          <div className="pt-2 border-t border-white/10 space-y-2">
+            <div className="text-xs font-bold text-[#FFFFFF]">
               Community &amp; Team Finder Privacy Controls
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#3A0F34]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#B0B0B0]">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={privacy.open_to_teams}
                   onChange={(e) => setPrivacy({ ...privacy, open_to_teams: e.target.checked })}
-                  className="accent-[#3A0F34]"
+                  className="accent-[#007BA7]"
                 />
                 <span>Appear in Team Finder</span>
               </label>
@@ -635,7 +635,7 @@ export default function StudentProfilePage() {
                   type="checkbox"
                   checked={privacy.show_skills}
                   onChange={(e) => setPrivacy({ ...privacy, show_skills: e.target.checked })}
-                  className="accent-[#3A0F34]"
+                  className="accent-[#007BA7]"
                 />
                 <span>Show skills to peers</span>
               </label>
@@ -644,7 +644,7 @@ export default function StudentProfilePage() {
                   type="checkbox"
                   checked={privacy.show_projects}
                   onChange={(e) => setPrivacy({ ...privacy, show_projects: e.target.checked })}
-                  className="accent-[#3A0F34]"
+                  className="accent-[#007BA7]"
                 />
                 <span>Show projects &amp; links</span>
               </label>
@@ -653,7 +653,7 @@ export default function StudentProfilePage() {
                   type="checkbox"
                   checked={privacy.show_email}
                   onChange={(e) => setPrivacy({ ...privacy, show_email: e.target.checked })}
-                  className="accent-[#3A0F34]"
+                  className="accent-[#007BA7]"
                 />
                 <span>Share email with peers</span>
               </label>
@@ -665,7 +665,7 @@ export default function StudentProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 rounded-2xl btn-marigold font-nav font-bold text-sm flex items-center gap-2"
+            className="px-6 py-3 rounded-2xl btn-cerulean font-nav font-bold text-sm flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>

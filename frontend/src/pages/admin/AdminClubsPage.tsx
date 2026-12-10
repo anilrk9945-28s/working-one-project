@@ -115,8 +115,8 @@ export default function AdminClubsPage() {
           <div
             className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
             }`}
           >
             {msg.text}
@@ -125,16 +125,16 @@ export default function AdminClubsPage() {
 
         {/* SMTP Email Configuration Status */}
         <section className="glass-panel rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
-          <div className="flex items-start gap-2.5 text-[#3A0F34]">
-            <Mail className="w-4 h-4 mt-0.5 shrink-0 text-[#EAAA00]" />
+          <div className="flex items-start gap-2.5 text-[#FFFFFF]">
+            <Mail className="w-4 h-4 mt-0.5 shrink-0 text-[#007BA7]" />
             <div>
               {emailInfo?.smtp_configured ? (
-                <span className="text-[#3A0F34] font-bold">
+                <span className="text-[#FFFFFF] font-bold">
                   SMTP Email Ready ({emailInfo.mail_username} via {emailInfo.mail_server})
                 </span>
               ) : (
-                <span className="text-[#3A0F34]">
-                  <strong>SMTP Not Configured Yet:</strong> To deliver real emails to club leaders,
+                <span className="text-[#B0B0B0]">
+                  <strong className="text-[#FF2D95]">SMTP Not Configured Yet:</strong> To deliver real emails to club leaders,
                   add <code>MAIL_USERNAME</code> and a Gmail App Password in <code>MAIL_PASSWORD</code>{' '}
                   inside <code>backend/.env</code> and restart the backend.
                 </span>
@@ -149,21 +149,21 @@ export default function AdminClubsPage() {
               placeholder="Test recipient email..."
               value={testEmailAddr}
               onChange={(e) => setTestEmailAddr(e.target.value)}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-xl btn-aubergine font-semibold flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl btn-cerulean font-semibold flex items-center gap-1"
             >
-              <Send className="w-3 h-3 text-[#EAAA00]" /> Send Test
+              <Send className="w-3 h-3" /> Send Test
             </button>
           </form>
         </section>
 
         {/* Create Club Form with Manual Leader Email */}
         <form onSubmit={handleCreateClub} className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-            <Plus className="w-5 h-5 text-[#EAAA00]" /> Create New Club
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+            <Plus className="w-5 h-5 text-[#007BA7]" /> Create New Club
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
@@ -172,12 +172,12 @@ export default function AdminClubsPage() {
               placeholder="Club Name *"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               {[
                 'Coding',
@@ -203,7 +203,7 @@ export default function AdminClubsPage() {
               placeholder="Meeting Schedule"
               value={form.meeting_schedule}
               onChange={(e) => setForm({ ...form, meeting_schedule: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
           </div>
 
@@ -213,7 +213,7 @@ export default function AdminClubsPage() {
               placeholder="Club Leader / Head Name (optional)"
               value={form.leader_name}
               onChange={(e) => setForm({ ...form, leader_name: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
             <input
               type="email"
@@ -221,7 +221,7 @@ export default function AdminClubsPage() {
               placeholder="Club Leader / Head Email * (gets application emails)"
               value={form.leader_email}
               onChange={(e) => setForm({ ...form, leader_email: e.target.value })}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
             />
           </div>
 
@@ -231,11 +231,11 @@ export default function AdminClubsPage() {
             placeholder="Club description..."
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+            className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
           />
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
+            className="px-5 py-2.5 rounded-xl btn-cerulean font-bold text-xs"
           >
             Create Club &amp; Notify Leader
           </button>
@@ -250,13 +250,13 @@ export default function AdminClubsPage() {
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-heading font-bold text-lg text-[#3A0F34]">{club.name}</span>
+                  <span className="font-heading font-bold text-lg text-[#FFFFFF]">{club.name}</span>
                   <StatusBadge status={club.approval_status} />
                   <StatusBadge status={club.status} />
                 </div>
-                <div className="text-xs text-[#3A0F34]/70 mt-1">
+                <div className="text-xs text-[#B0B0B0] mt-1">
                   {club.category} · Current Leader Email:{' '}
-                  <span className="text-[#3A0F34] font-semibold">
+                  <span className="text-[#007BA7] font-semibold">
                     {club.leader_email || club.club_head_email || 'Not set'}
                   </span>
                 </div>
@@ -270,7 +270,7 @@ export default function AdminClubsPage() {
                   onChange={(e) =>
                     setLeaderNameMap({ ...leaderNameMap, [club.id]: e.target.value })
                   }
-                  className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] w-36 outline-none focus:border-[#EAAA00]"
+                  className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-xs text-[#FFFFFF] w-36 outline-none focus:border-[#007BA7]"
                 />
                 <input
                   type="email"
@@ -279,19 +279,19 @@ export default function AdminClubsPage() {
                   onChange={(e) =>
                     setLeaderEmailMap({ ...leaderEmailMap, [club.id]: e.target.value })
                   }
-                  className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] w-56 outline-none focus:border-[#EAAA00]"
+                  className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-1.5 text-xs text-[#FFFFFF] w-56 outline-none focus:border-[#007BA7]"
                 />
                 <button
                   type="button"
                   onClick={() => handleApprovalAndEmail(club.id, 'Approved')}
-                  className="px-3.5 py-1.5 rounded-xl btn-marigold font-bold text-xs"
+                  className="px-3.5 py-1.5 rounded-xl btn-cerulean font-bold text-xs"
                 >
                   Save Leader &amp; Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApprovalAndEmail(club.id, 'Rejected')}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#3A0F34] text-[#DDE3E8] font-semibold text-xs hover:opacity-90"
+                  className="px-3.5 py-1.5 rounded-xl border border-[#FF2D95]/40 text-[#FF2D95] hover:bg-[#FF2D95] hover:text-[#FFFFFF] font-semibold text-xs transition"
                 >
                   Reject
                 </button>

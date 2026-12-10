@@ -102,25 +102,25 @@ export default function HistoryPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF]">
       <Navbar />
-      <header className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+      <header className="hero-jet-gradient border-b border-white/10 pt-32 pb-12 px-4 sm:px-6 lg:px-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs uppercase tracking-widest text-[#EAAA00] font-semibold">
+            <span className="text-xs uppercase tracking-widest text-[#FF2D95] font-semibold">
               Activity &amp; Application Timeline
             </span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1">
-              My <span className="text-[#EAAA00]">History</span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1 text-[#FFFFFF]">
+              My <span className="text-gradient-brand">History</span>
             </h1>
-            <p className="text-sm text-[#DDE3E8]/80 mt-1.5 max-w-2xl">
+            <p className="text-sm text-[#B0B0B0] mt-1.5 max-w-2xl">
               Track club applications, opportunity submissions, attended events, saved bookmarks,
               and earned achievement badges.
             </p>
           </div>
           <Link
             to="/community"
-            className="px-4 py-2 rounded-xl border border-[#DDE3E8]/25 bg-white/10 hover:border-[#EAAA00] text-xs font-semibold text-[#DDE3E8] transition shrink-0"
+            className="px-4 py-2 rounded-xl btn-dark text-xs shrink-0"
           >
             View Campus Community →
           </Link>
@@ -129,20 +129,20 @@ export default function HistoryPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-7">
         {user?.role !== 'student' ? (
           <div className="glass-panel rounded-3xl p-10 text-center space-y-4">
-            <h2 className="font-heading font-bold text-xl text-[#3A0F34]">
+            <h2 className="font-heading font-bold text-xl text-[#FFFFFF]">
               Sign In as a Student to View Your Personal History
             </h2>
-            <p className="text-sm text-[#3A0F34]/75 max-w-lg mx-auto">
+            <p className="text-sm text-[#B0B0B0] max-w-lg mx-auto">
               Your personal club applications, opportunity statuses, saved bookmarks, and earned
               badges are stored securely in your student account.
             </p>
             <div className="flex justify-center gap-3">
-              <Link to="/login" className="px-5 py-2.5 rounded-xl btn-marigold text-xs">
+              <Link to="/login" className="px-5 py-2.5 rounded-xl btn-cerulean text-xs">
                 Sign In
               </Link>
               <Link
                 to="/community"
-                className="px-5 py-2.5 rounded-xl border border-[#3A0F34]/20 text-xs font-semibold text-[#3A0F34] hover:border-[#EAAA00]"
+                className="px-5 py-2.5 rounded-xl btn-dark text-xs"
               >
                 Explore Community Activity
               </Link>
@@ -167,8 +167,8 @@ export default function HistoryPage() {
                     onClick={() => setActiveTab(t.key as typeof activeTab)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                       activeTab === t.key
-                        ? 'btn-marigold'
-                        : 'bg-[#3A0F34]/8 text-[#3A0F34] hover:bg-[#3A0F34]/15'
+                        ? 'btn-cerulean'
+                        : 'bg-white/[0.04] border border-white/10 text-[#B0B0B0] hover:text-[#FFFFFF] hover:border-[#007BA7]'
                     }`}
                   >
                     {t.label}
@@ -178,21 +178,21 @@ export default function HistoryPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="relative sm:col-span-2">
-                  <Search className="w-4 h-4 text-[#3A0F34]/50 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-[#B0B0B0] absolute left-3 top-2.5" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search club names, opportunities, categories, or badges..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-[#EAAA00] shrink-0" />
+                  <Filter className="w-4 h-4 text-[#007BA7] shrink-0" />
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                    className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
                   >
                     <option value="">All Statuses</option>
                     {['Applied', 'Pending', 'Under Review', 'Shortlisted', 'Accepted', 'Selected', 'Rejected', 'Withdrawn'].map(
@@ -216,26 +216,26 @@ export default function HistoryPage() {
                 {/* Club Applications */}
                 {(activeTab === 'all' || activeTab === 'clubs') && (
                   <section className="glass-panel rounded-3xl p-6 space-y-4">
-                    <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                      <Users className="w-5 h-5 text-[#EAAA00]" /> Previous Club Applications
+                    <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                      <Users className="w-5 h-5 text-[#007BA7]" /> Previous Club Applications
                     </h2>
                     {clubApps.length === 0 ? (
-                      <p className="text-xs text-[#3A0F34]/70">No club applications match your filter.</p>
+                      <p className="text-xs text-[#B0B0B0]">No club applications match your filter.</p>
                     ) : (
                       <div className="space-y-3">
                         {clubApps.map((app) => (
                           <div
                             key={app.id}
-                            className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex flex-wrap items-center justify-between gap-3"
+                            className="rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#007BA7]/60 transition p-4 flex flex-wrap items-center justify-between gap-3"
                           >
                             <div>
                               <Link
                                 to={`/clubs/${app.club_id}`}
-                                className="font-heading font-bold text-base text-[#3A0F34] hover:text-[#EAAA00] transition"
+                                className="font-heading font-bold text-base text-[#FFFFFF] hover:text-[#007BA7] transition"
                               >
                                 {app.club_name} — {app.position_title}
                               </Link>
-                              <div className="text-xs text-[#3A0F34]/70 mt-0.5">
+                              <div className="text-xs text-[#B0B0B0] mt-0.5">
                                 {app.club_category} · Applied{' '}
                                 {new Date(app.applied_at).toLocaleDateString()}
                               </div>
@@ -251,11 +251,11 @@ export default function HistoryPage() {
                 {/* Opportunity Applications */}
                 {(activeTab === 'all' || activeTab === 'opportunities') && (
                   <section className="glass-panel rounded-3xl p-6 space-y-4">
-                    <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                      <Briefcase className="w-5 h-5 text-[#EAAA00]" /> Opportunity Applications
+                    <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                      <Briefcase className="w-5 h-5 text-[#007BA7]" /> Opportunity Applications
                     </h2>
                     {oppApps.length === 0 ? (
-                      <p className="text-xs text-[#3A0F34]/70">
+                      <p className="text-xs text-[#B0B0B0]">
                         No opportunity applications match your filter.
                       </p>
                     ) : (
@@ -263,13 +263,13 @@ export default function HistoryPage() {
                         {oppApps.map((app) => (
                           <div
                             key={app.id}
-                            className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex flex-wrap items-center justify-between gap-3"
+                            className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3"
                           >
                             <div>
-                              <div className="font-heading font-bold text-base text-[#3A0F34]">
+                              <div className="font-heading font-bold text-base text-[#FFFFFF]">
                                 {app.opportunity_title}
                               </div>
-                              <div className="text-xs text-[#3A0F34]/70 mt-0.5">
+                              <div className="text-xs text-[#B0B0B0] mt-0.5">
                                 {app.opportunity_category} · {app.opportunity_organizer} · Applied{' '}
                                 {new Date(app.applied_at).toLocaleDateString()}
                               </div>
@@ -285,13 +285,13 @@ export default function HistoryPage() {
                 {/* Attended Events & Verified Certificates */}
                 {(activeTab === 'all' || activeTab === 'events') && (
                   <section className="glass-panel rounded-3xl p-6 space-y-4">
-                    <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                      <CalendarCheck className="w-5 h-5 text-[#EAAA00]" /> Previously Attended
+                    <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                      <CalendarCheck className="w-5 h-5 text-[#007BA7]" /> Previously Attended
                       Events &amp; Verified Credentials
                     </h2>
                     {attendedEvents.length === 0 &&
                     (history?.verified_certificates || []).length === 0 ? (
-                      <p className="text-xs text-[#3A0F34]/70">
+                      <p className="text-xs text-[#B0B0B0]">
                         Accepted events and verified participation certificates will appear here.
                       </p>
                     ) : (
@@ -299,12 +299,12 @@ export default function HistoryPage() {
                         {attendedEvents.map((ev) => (
                           <div
                             key={`ev-${ev.id}`}
-                            className="rounded-2xl bg-[#3A0F34] text-[#DDE3E8] border border-[#EAAA00]/40 p-4 text-xs space-y-1"
+                            className="rounded-2xl bg-[#007BA7]/15 border border-[#007BA7]/45 p-4 text-xs space-y-1"
                           >
-                            <div className="font-bold text-sm text-[#DDE3E8]">
+                            <div className="font-bold text-sm text-[#FFFFFF]">
                               {ev.opportunity_title}
                             </div>
-                            <div className="text-[#EAAA00] font-semibold">
+                            <div className="text-[#007BA7] font-semibold">
                               {ev.opportunity_category} · Accepted on{' '}
                               {new Date(ev.updated_at).toLocaleDateString()}
                             </div>
@@ -313,11 +313,11 @@ export default function HistoryPage() {
                         {(history?.verified_certificates || []).map((cert) => (
                           <div
                             key={`cert-${cert.id}`}
-                            className="rounded-2xl bg-[#EAAA00]/20 border border-[#EAAA00]/50 p-4 text-xs space-y-1"
+                            className="rounded-2xl bg-[#FF2D95]/10 border border-[#FF2D95]/40 p-4 text-xs space-y-1"
                           >
-                            <div className="font-bold text-sm text-[#3A0F34]">{cert.title}</div>
-                            <div className="text-[#3A0F34]/80 font-medium">
-                              {cert.issuing_organization} · Skill: {cert.related_skill}
+                            <div className="font-bold text-sm text-[#FFFFFF]">{cert.title}</div>
+                            <div className="text-[#B0B0B0] font-medium">
+                              {cert.issuing_organization} · Skill: <span className="text-[#FF2D95]">{cert.related_skill}</span>
                             </div>
                           </div>
                         ))}
@@ -329,30 +329,30 @@ export default function HistoryPage() {
                 {/* Saved Opportunities */}
                 {(activeTab === 'all' || activeTab === 'saved') && (
                   <section className="glass-panel rounded-3xl p-6 space-y-4">
-                    <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                      <Bookmark className="w-5 h-5 text-[#EAAA00]" /> Saved Opportunities
+                    <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                      <Bookmark className="w-5 h-5 text-[#FF2D95]" /> Saved Opportunities
                     </h2>
                     {savedOpps.length === 0 ? (
-                      <p className="text-xs text-[#3A0F34]/70">No saved opportunities yet.</p>
+                      <p className="text-xs text-[#B0B0B0]">No saved opportunities yet.</p>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {savedOpps.map((s) => (
                           <div
                             key={s.id}
-                            className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between gap-3"
+                            className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <div className="font-bold text-sm text-[#3A0F34] truncate">
+                              <div className="font-bold text-sm text-[#FFFFFF] truncate">
                                 {s.opportunity?.title}
                               </div>
-                              <div className="text-xs text-[#3A0F34]/70">
+                              <div className="text-xs text-[#B0B0B0]">
                                 {s.opportunity?.category} · Due{' '}
                                 {s.opportunity?.registration_deadline}
                               </div>
                             </div>
                             <Link
                               to="/opportunities"
-                              className="px-3 py-1.5 rounded-lg bg-[#3A0F34] text-[#EAAA00] text-xs font-semibold hover:opacity-90 shrink-0"
+                              className="px-3 py-1.5 rounded-lg btn-cerulean text-xs shrink-0"
                             >
                               Open →
                             </Link>
@@ -366,11 +366,11 @@ export default function HistoryPage() {
                 {/* Achievement History */}
                 {(activeTab === 'all' || activeTab === 'achievements') && (
                   <section className="glass-panel rounded-3xl p-6 space-y-4">
-                    <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                      <Award className="w-5 h-5 text-[#EAAA00]" /> Achievement History
+                    <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                      <Award className="w-5 h-5 text-[#FF2D95]" /> Achievement History
                     </h2>
                     {earnedBadges.length === 0 ? (
-                      <p className="text-xs text-[#3A0F34]/70">
+                      <p className="text-xs text-[#B0B0B0]">
                         Complete club applications, projects, or events to unlock verified badges.
                       </p>
                     ) : (
@@ -378,13 +378,13 @@ export default function HistoryPage() {
                         {earnedBadges.map((b) => (
                           <div
                             key={b.badge_key}
-                            className="rounded-2xl bg-[#3A0F34] text-[#DDE3E8] border border-[#EAAA00]/60 p-4 space-y-1 text-xs shadow-md"
+                            className="rounded-2xl glass-panel-accent p-4 space-y-1 text-xs"
                           >
-                            <div className="font-heading font-bold text-sm text-[#EAAA00] flex items-center gap-1.5">
+                            <div className="font-heading font-bold text-sm text-[#FF2D95] flex items-center gap-1.5">
                               <Sparkles className="w-4 h-4" /> {b.title}
                             </div>
-                            <p className="text-[#DDE3E8]/85">{b.description}</p>
-                            <div className="text-[11px] text-[#EAAA00] font-semibold pt-1">
+                            <p className="text-[#FFFFFF]">{b.description}</p>
+                            <div className="text-[11px] text-[#007BA7] font-semibold pt-1">
                               {b.verification_source}
                             </div>
                           </div>

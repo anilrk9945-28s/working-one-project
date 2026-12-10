@@ -51,8 +51,8 @@ export default function StudentFeedbackPage() {
           <div
             className={`p-3 rounded-xl text-xs font-medium border ${
               msg.type === 'ok'
-                ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
             }`}
           >
             {msg.text}
@@ -60,16 +60,16 @@ export default function StudentFeedbackPage() {
         )}
 
         <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-            <Flag className="w-5 h-5 text-[#EAAA00]" /> Submit Feedback or Report
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+            <Flag className="w-5 h-5 text-[#FF2D95]" /> Submit Feedback or Report
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Type</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Type</label>
               <select
                 value={reportType}
                 onChange={(e) => setReportType(e.target.value)}
-                className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               >
                 <option value="platform_suggestion">Platform Suggestion</option>
                 <option value="club_issue">Incorrect Club Details</option>
@@ -81,14 +81,14 @@ export default function StudentFeedbackPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3A0F34]/80 mb-1">Subject *</label>
+              <label className="block text-xs font-semibold text-[#B0B0B0] mb-1">Subject *</label>
               <input
                 type="text"
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Brief summary"
-                className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+                className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
               />
             </div>
           </div>
@@ -98,34 +98,34 @@ export default function StudentFeedbackPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe the issue or suggestion..."
-            className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/45 outline-none focus:border-[#EAAA00]"
+            className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/45 outline-none focus:border-[#007BA7]"
           />
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-xl btn-cerulean font-bold text-xs flex items-center gap-1.5"
           >
             <Send className="w-3.5 h-3.5" /> Submit
           </button>
         </form>
 
         <section className="glass-panel rounded-3xl p-6 space-y-3">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34]">Your Submitted Reports</h2>
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">Your Submitted Reports</h2>
           {reports.length === 0 ? (
-            <p className="text-xs text-[#3A0F34]/65">No reports submitted yet.</p>
+            <p className="text-xs text-[#B0B0B0]">No reports submitted yet.</p>
           ) : (
             <div className="space-y-3">
               {reports.map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 space-y-1.5 text-xs text-[#3A0F34]"
+                  className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-1.5 text-xs text-[#FFFFFF]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm">{r.subject}</span>
                     <StatusBadge status={r.status} />
                   </div>
-                  <p className="text-[#3A0F34]/80">{r.description}</p>
+                  <p className="text-[#B0B0B0]">{r.description}</p>
                   {r.resolution_notes && (
-                    <p className="font-semibold text-[#3A0F34]">
+                    <p className="font-semibold text-[#007BA7]">
                       Resolution: {r.resolution_notes}
                     </p>
                   )}

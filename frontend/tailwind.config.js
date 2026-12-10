@@ -5,9 +5,10 @@ export default {
     extend: {
       colors: {
         cc: {
-          silver: '#DDE3E8',
-          aubergine: '#3A0F34',
-          marigold: '#EAAA00',
+          black: '#0A0A0A',
+          blue: '#007BA7',
+          rose: '#FF2D95',
+          muted: '#B0B0B0',
         },
       },
       fontFamily: {
@@ -16,8 +17,9 @@ export default {
         heading: ['Outfit', 'sans-serif'],
       },
       boxShadow: {
-        glass: '0 16px 40px -16px rgba(58, 15, 52, 0.2)',
-        marigold: '0 10px 26px -8px rgba(234, 170, 0, 0.45)',
+        glass: '0 20px 48px -18px rgba(0, 0, 0, 0.85)',
+        blueGlow: '0 10px 28px -8px rgba(0, 123, 167, 0.55)',
+        roseGlow: '0 10px 28px -8px rgba(255, 45, 149, 0.48)',
       },
     },
   },

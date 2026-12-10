@@ -122,7 +122,7 @@ function TagInputGroup({
 
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-bold text-[#3A0F34]">{label}</label>
+      <label className="block text-xs font-bold text-[#FFFFFF]">{label}</label>
       <div className="flex gap-2">
         <input
           type="text"
@@ -135,14 +135,14 @@ function TagInputGroup({
             }
           }}
           placeholder={placeholder}
-          className="flex-1 rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 focus:border-[#EAAA00] outline-none"
+          className="flex-1 rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:border-[#007BA7] outline-none"
         />
         <button
           type="button"
           onClick={() => addTag(draft)}
-          className="px-3 py-2 rounded-xl btn-aubergine text-xs font-semibold inline-flex items-center gap-1"
+          className="px-3 py-2 rounded-xl btn-cerulean text-xs font-semibold inline-flex items-center gap-1"
         >
-          <Plus className="w-3.5 h-3.5 text-[#EAAA00]" /> Add
+          <Plus className="w-3.5 h-3.5" /> Add
         </button>
       </div>
       {values.length > 0 && (
@@ -150,13 +150,13 @@ function TagInputGroup({
           {values.map((v) => (
             <span
               key={v}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#3A0F34] border border-[#3A0F34] text-[#EAAA00] text-[11px] font-semibold"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#007BA7]/20 border border-[#007BA7]/45 text-[#FFFFFF] text-[11px] font-semibold"
             >
               {v}
               <button
                 type="button"
                 onClick={() => onChange(values.filter((x) => x !== v))}
-                className="text-[#DDE3E8] hover:text-[#EAAA00]"
+                className="text-[#B0B0B0] hover:text-[#FF2D95]"
                 aria-label={`Remove ${v}`}
               >
                 <X className="w-3 h-3" />
@@ -175,8 +175,8 @@ function TagInputGroup({
               onClick={() => togglePreset(p)}
               className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold border transition ${
                 active
-                  ? 'bg-[#EAAA00] border-[#EAAA00] text-[#3A0F34]'
-                  : 'bg-[#3A0F34]/5 border-[#3A0F34]/15 text-[#3A0F34]/75 hover:border-[#EAAA00] hover:text-[#3A0F34]'
+                  ? 'bg-[#FF2D95] border-[#FF2D95] text-[#FFFFFF]'
+                  : 'bg-white/[0.04] border-white/15 text-[#B0B0B0] hover:border-[#007BA7] hover:text-[#FFFFFF]'
               }`}
             >
               {active ? '✓ ' : '+ '}
@@ -387,9 +387,9 @@ export default function StudentRecommendationsPage({
   const content = (
     <div className="space-y-8">
       {/* Transparent Method Banner */}
-      <div className="glass-panel rounded-2xl p-4 border-[#3A0F34]/15 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2.5 text-[#3A0F34]">
-          <Info className="w-4 h-4 text-[#EAAA00] shrink-0" />
+      <div className="glass-panel rounded-2xl p-4 border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2.5 text-[#FFFFFF]">
+          <Info className="w-4 h-4 text-[#007BA7] shrink-0" />
           <span>
             <strong>Transparent Profile Scoring:</strong> Match percentages are deterministically
             calculated from your real profile across Skills (40%), Interests &amp; Goals (25%),
@@ -397,7 +397,7 @@ export default function StudentRecommendationsPage({
           </span>
         </div>
         {!user && (
-          <Link to="/register" className="px-3 py-1.5 rounded-lg bg-[#3A0F34] text-[#EAAA00] font-semibold hover:opacity-90 shrink-0">
+          <Link to="/register" className="px-3 py-1.5 rounded-lg btn-cerulean text-xs shrink-0">
             Create account to save history →
           </Link>
         )}
@@ -407,11 +407,11 @@ export default function StudentRecommendationsPage({
       <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-heading font-bold text-xl text-[#3A0F34] flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#EAAA00]" />
+            <h2 className="font-heading font-bold text-xl text-[#FFFFFF] flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-[#FF2D95]" />
               <span>AI-Style Club Match Profiler</span>
             </h2>
-            <p className="text-xs text-[#3A0F34]/75 mt-0.5">
+            <p className="text-xs text-[#B0B0B0] mt-0.5">
               Customize your skills, interests, hobbies, goals, and preferred activities to find
               your best-fit clubs.
             </p>
@@ -419,7 +419,7 @@ export default function StudentRecommendationsPage({
           <button
             type="submit"
             disabled={matching}
-            className="px-5 py-2.5 rounded-xl btn-marigold text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
+            className="px-5 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
           >
             {matching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             <span>{matching ? 'Calculating Matches...' : 'Find Matching Clubs'}</span>
@@ -462,21 +462,21 @@ export default function StudentRecommendationsPage({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">Name</label>
+            <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">Name</label>
             <input
               type="text"
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               placeholder="Your full name"
-              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">Department</label>
+            <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">Department</label>
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               {DEPARTMENTS.map((d) => (
                 <option key={d} value={d}>
@@ -486,13 +486,13 @@ export default function StudentRecommendationsPage({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">
+            <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">
               Academic Year
             </label>
             <select
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               {YEARS.map((y) => (
                 <option key={y} value={y}>
@@ -502,13 +502,13 @@ export default function StudentRecommendationsPage({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">
+            <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">
               Experience Level
             </label>
             <select
               value={experienceLevel}
               onChange={(e) => setExperienceLevel(e.target.value)}
-              className="w-full rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-[#111318] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             >
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
@@ -516,7 +516,7 @@ export default function StudentRecommendationsPage({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">
+            <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">
               Weekly Availability (hrs)
             </label>
             <input
@@ -525,19 +525,19 @@ export default function StudentRecommendationsPage({
               max={40}
               value={weeklyHours}
               onChange={(e) => setWeeklyHours(Number(e.target.value) || 1)}
-              className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">Career Goals</label>
+          <label className="block text-xs font-bold text-[#FFFFFF] mb-1.5">Career Goals</label>
           <input
             type="text"
             value={careerGoals}
             onChange={(e) => setCareerGoals(e.target.value)}
             placeholder="e.g. Become a Machine Learning Engineer, build robotics hardware, lead campus design..."
-            className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2.5 text-xs sm:text-sm text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+            className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
           />
         </div>
       </form>
@@ -550,7 +550,7 @@ export default function StudentRecommendationsPage({
       ) : (
         <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-2xl text-[#3A0F34]">
+            <h2 className="font-heading font-bold text-2xl text-[#FFFFFF]">
               Recommended Clubs ({recs.length})
             </h2>
           </div>
@@ -573,13 +573,13 @@ export default function StudentRecommendationsPage({
                         decoding="async"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#3A0F34] via-[#3A0F34]/35 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/45 to-transparent" />
                       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[11px] font-bold text-[#3A0F34]">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#007BA7] text-[11px] font-bold text-[#FFFFFF]">
                           {rec.club.category}
                         </span>
                         {rec.club.is_beginner_friendly && (
-                          <span className="px-2.5 py-1 rounded-lg bg-[#3A0F34]/90 border border-[#DDE3E8]/25 text-[11px] font-semibold text-[#DDE3E8]">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#0A0A0A]/85 border border-white/20 text-[11px] font-semibold text-[#FFFFFF]">
                             Beginner Friendly
                           </span>
                         )}
@@ -588,8 +588,8 @@ export default function StudentRecommendationsPage({
                         <div
                           className={`px-3.5 py-1.5 rounded-xl font-heading font-extrabold text-base shadow-lg ${
                             highMatch
-                              ? 'bg-[#EAAA00] text-[#3A0F34]'
-                              : 'bg-[#3A0F34] border border-[#EAAA00]/60 text-[#EAAA00]'
+                              ? 'bg-[#FF2D95] text-[#FFFFFF] shadow-roseGlow'
+                              : 'bg-[#0A0A0A]/90 border border-[#007BA7] text-[#007BA7]'
                           }`}
                         >
                           {rec.match_percentage}% Match
@@ -600,89 +600,89 @@ export default function StudentRecommendationsPage({
                     <div className="p-6 space-y-4">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-heading font-bold text-xl text-[#3A0F34]">
+                          <h3 className="font-heading font-bold text-xl text-[#FFFFFF]">
                             {rec.club.name}
                           </h3>
                           <span
                             className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold ${
                               rec.is_eligible
-                                ? 'bg-[#EAAA00]/25 text-[#3A0F34] border border-[#EAAA00]/50'
-                                : 'bg-[#3A0F34] text-[#DDE3E8]'
+                                ? 'bg-[#007BA7]/20 text-[#FFFFFF] border border-[#007BA7]/50'
+                                : 'bg-[#FF2D95]/15 text-[#FF2D95] border border-[#FF2D95]/40'
                             }`}
                           >
                             {rec.is_eligible ? 'Eligible' : 'Restricted'}
                           </span>
                         </div>
-                        <p className="text-xs text-[#3A0F34]/75 mt-1 line-clamp-2">
+                        <p className="text-xs text-[#B0B0B0] mt-1 line-clamp-2">
                           {rec.club.description}
                         </p>
                       </div>
 
                       {/* Explanation */}
-                      <div className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-xs text-[#3A0F34] leading-relaxed">
-                        <span className="text-[#3A0F34] font-bold">Why recommended: </span>
+                      <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs text-[#FFFFFF] leading-relaxed">
+                        <span className="text-[#FF2D95] font-bold">Why recommended: </span>
                         {rec.explanation}
                       </div>
 
                       {/* Score Breakdown */}
                       <div className="grid grid-cols-5 gap-1.5 text-center text-[10px]">
-                        <div className="rounded-lg bg-[#3A0F34]/5 border border-[#3A0F34]/10 p-2">
-                          <div className="text-[#3A0F34]/65">Skills</div>
-                          <div className="font-bold text-[#3A0F34]">{rec.breakdown.skill_score}/40</div>
+                        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2">
+                          <div className="text-[#B0B0B0]">Skills</div>
+                          <div className="font-bold text-[#FFFFFF]">{rec.breakdown.skill_score}/40</div>
                         </div>
-                        <div className="rounded-lg bg-[#3A0F34]/5 border border-[#3A0F34]/10 p-2">
-                          <div className="text-[#3A0F34]/65">Interest</div>
-                          <div className="font-bold text-[#3A0F34]">{rec.breakdown.interest_score}/25</div>
+                        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2">
+                          <div className="text-[#B0B0B0]">Interest</div>
+                          <div className="font-bold text-[#FFFFFF]">{rec.breakdown.interest_score}/25</div>
                         </div>
-                        <div className="rounded-lg bg-[#3A0F34]/5 border border-[#3A0F34]/10 p-2">
-                          <div className="text-[#3A0F34]/65">Exp</div>
-                          <div className="font-bold text-[#3A0F34]">{rec.breakdown.experience_score}/15</div>
+                        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2">
+                          <div className="text-[#B0B0B0]">Exp</div>
+                          <div className="font-bold text-[#FFFFFF]">{rec.breakdown.experience_score}/15</div>
                         </div>
-                        <div className="rounded-lg bg-[#3A0F34]/5 border border-[#3A0F34]/10 p-2">
-                          <div className="text-[#3A0F34]/65">Activity</div>
-                          <div className="font-bold text-[#3A0F34]">{rec.breakdown.participation_score}/10</div>
+                        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2">
+                          <div className="text-[#B0B0B0]">Activity</div>
+                          <div className="font-bold text-[#FFFFFF]">{rec.breakdown.participation_score}/10</div>
                         </div>
-                        <div className="rounded-lg bg-[#3A0F34]/5 border border-[#3A0F34]/10 p-2">
-                          <div className="text-[#3A0F34]/65">Time</div>
-                          <div className="font-bold text-[#3A0F34]">{rec.breakdown.availability_score}/10</div>
+                        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-2">
+                          <div className="text-[#B0B0B0]">Time</div>
+                          <div className="font-bold text-[#FFFFFF]">{rec.breakdown.availability_score}/10</div>
                         </div>
                       </div>
 
                       {/* Matching & Skills to Develop */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
-                          <div className="text-[11px] font-semibold text-[#3A0F34]/70 mb-1.5">
+                          <div className="text-[11px] font-semibold text-[#B0B0B0] mb-1.5">
                             Matching Skills
                           </div>
                           <div className="flex flex-wrap gap-1">
                             {rec.matching_skills.length === 0 ? (
-                              <span className="text-[#3A0F34]/55">Interest / beginner fit</span>
+                              <span className="text-[#B0B0B0]/70">Interest / beginner fit</span>
                             ) : (
                               rec.matching_skills.map((s) => (
                                 <span
                                   key={s.skill_id}
-                                  className="px-2 py-0.5 rounded bg-[#EAAA00]/25 border border-[#EAAA00]/50 text-[#3A0F34] font-semibold inline-flex items-center gap-1"
+                                  className="px-2 py-0.5 rounded bg-[#007BA7]/20 border border-[#007BA7]/45 text-[#FFFFFF] font-semibold inline-flex items-center gap-1"
                                 >
-                                  <CheckCircle2 className="w-3 h-3 text-[#3A0F34]" /> {s.skill_name}
+                                  <CheckCircle2 className="w-3 h-3 text-[#007BA7]" /> {s.skill_name}
                                 </span>
                               ))
                             )}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[11px] font-semibold text-[#3A0F34]/70 mb-1.5">
+                          <div className="text-[11px] font-semibold text-[#B0B0B0] mb-1.5">
                             Skills You Can Develop
                           </div>
                           <div className="flex flex-wrap gap-1">
                             {rec.missing_skills.length === 0 ? (
-                              <span className="text-[#3A0F34] font-semibold">Ready for all core skills</span>
+                              <span className="text-[#FFFFFF] font-semibold">Ready for all core skills</span>
                             ) : (
                               rec.missing_skills.map((m) => (
                                 <span
                                   key={m.skill_id}
-                                  className="px-2 py-0.5 rounded bg-[#3A0F34]/10 text-[#3A0F34] font-medium inline-flex items-center gap-1"
+                                  className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[#B0B0B0] font-medium inline-flex items-center gap-1"
                                 >
-                                  <Target className="w-3 h-3 text-[#EAAA00]" /> {m.skill_name}
+                                  <Target className="w-3 h-3 text-[#FF2D95]" /> {m.skill_name}
                                 </span>
                               ))
                             )}
@@ -693,8 +693,8 @@ export default function StudentRecommendationsPage({
                       {/* Available Positions */}
                       {rec.club.positions && rec.club.positions.length > 0 && (
                         <div className="text-xs space-y-1">
-                          <div className="text-[11px] font-semibold text-[#3A0F34]/70 flex items-center gap-1">
-                            <Briefcase className="w-3 h-3 text-[#EAAA00]" /> Available Positions:
+                          <div className="text-[11px] font-semibold text-[#B0B0B0] flex items-center gap-1">
+                            <Briefcase className="w-3 h-3 text-[#007BA7]" /> Available Positions:
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {rec.club.positions
@@ -702,7 +702,7 @@ export default function StudentRecommendationsPage({
                               .map((pos) => (
                                 <span
                                   key={pos.id}
-                                  className="px-2 py-0.5 rounded-md bg-white/70 border border-[#3A0F34]/15 text-[11px] text-[#3A0F34] font-medium"
+                                  className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/15 text-[11px] text-[#FFFFFF] font-medium"
                                 >
                                   {pos.title} ({pos.remaining_slots} left)
                                 </span>
@@ -713,21 +713,21 @@ export default function StudentRecommendationsPage({
                     </div>
                   </div>
 
-                  <div className="px-6 pb-5 pt-3 border-t border-[#3A0F34]/12 flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-6 pb-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                     {user?.role === 'student' ? (
                       ratedClubId === rec.club_id ? (
-                        <span className="text-xs text-[#3A0F34] font-bold">
+                        <span className="text-xs text-[#007BA7] font-bold">
                           Rating saved!
                         </span>
                       ) : (
-                        <div className="flex items-center gap-1 text-xs text-[#3A0F34]/70">
+                        <div className="flex items-center gap-1 text-xs text-[#B0B0B0]">
                           <span>Rate match:</span>
                           {[1, 2, 3, 4, 5].map((star) => (
                             <button
                               key={star}
                               type="button"
                               onClick={() => submitRating(rec.club_id, star)}
-                              className="p-0.5 text-[#3A0F34]/60 hover:text-[#EAAA00] transition"
+                              className="p-0.5 text-[#B0B0B0] hover:text-[#FF2D95] transition"
                               title={`Rate ${star} stars`}
                             >
                               <Star className="w-3.5 h-3.5" />
@@ -736,8 +736,8 @@ export default function StudentRecommendationsPage({
                         </div>
                       )
                     ) : (
-                      <span className="text-[11px] text-[#3A0F34]/75 font-medium flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-[#EAAA00]" />
+                      <span className="text-[11px] text-[#B0B0B0] font-medium flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5 text-[#007BA7]" />
                         {rec.club.open_positions_count} open roles
                       </span>
                     )}
@@ -745,13 +745,13 @@ export default function StudentRecommendationsPage({
                     <div className="flex items-center gap-2">
                       <Link
                         to={`/clubs/${rec.club_id}`}
-                        className="px-3.5 py-2 rounded-xl border border-[#3A0F34]/20 bg-white/60 hover:border-[#EAAA00] text-xs font-semibold text-[#3A0F34] transition"
+                        className="px-3.5 py-2 rounded-xl btn-dark text-xs"
                       >
                         View Details
                       </Link>
                       <Link
                         to={`/clubs/${rec.club_id}`}
-                        className="px-4 py-2 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5"
                       >
                         <span>Apply Now</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -768,17 +768,17 @@ export default function StudentRecommendationsPage({
       {/* Saved Recommendation History */}
       {user?.role === 'student' && history.length > 0 && (
         <section className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-            <History className="w-5 h-5 text-[#EAAA00]" /> Saved Recommendation History
+          <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+            <History className="w-5 h-5 text-[#007BA7]" /> Saved Recommendation History
           </h2>
           <div className="space-y-3">
             {history.slice(0, 5).map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
-                  <div className="text-xs text-[#3A0F34]/70">
+                  <div className="text-xs text-[#B0B0B0]">
                     Matched on {new Date(item.created_at).toLocaleString()}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -786,9 +786,9 @@ export default function StudentRecommendationsPage({
                       <Link
                         key={`${item.id}-${top.club_id}`}
                         to={`/clubs/${top.club_id}`}
-                        className="px-2.5 py-1 rounded-lg bg-[#3A0F34] text-xs text-[#DDE3E8] hover:text-[#EAAA00] transition"
+                        className="px-2.5 py-1 rounded-lg bg-[#007BA7]/15 border border-[#007BA7]/40 text-xs text-[#FFFFFF] hover:border-[#FF2D95] transition"
                       >
-                        {top.club_name} · <strong className="text-[#EAAA00]">{top.match_percentage}%</strong>
+                        {top.club_name} · <strong className="text-[#FF2D95]">{top.match_percentage}%</strong>
                       </Link>
                     ))}
                   </div>
@@ -803,17 +803,17 @@ export default function StudentRecommendationsPage({
 
   if (standalone) {
     return (
-      <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+      <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF]">
         <Navbar />
-        <header className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+        <header className="hero-jet-gradient border-b border-white/10 pt-32 pb-12 px-4 sm:px-6 lg:px-10">
           <div className="max-w-7xl mx-auto">
-            <span className="text-xs uppercase tracking-widest text-[#EAAA00] font-semibold">
+            <span className="text-xs uppercase tracking-widest text-[#FF2D95] font-semibold">
               AI-Powered Club Discovery
             </span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1">
-              Find Your Best-Fit <span className="text-[#EAAA00]">Campus Clubs</span>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1 text-[#FFFFFF]">
+              Find Your Best-Fit <span className="text-gradient-brand">Campus Clubs</span>
             </h1>
-            <p className="text-sm text-[#DDE3E8]/80 mt-1.5 max-w-2xl">
+            <p className="text-sm text-[#B0B0B0] mt-1.5 max-w-2xl">
               Discover clubs matched to your technical skills, non-technical strengths, hobbies, and career goals.
             </p>
           </div>

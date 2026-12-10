@@ -146,7 +146,7 @@ export default function AdminDashboard() {
       subtitle="Monitor platform usage, approvals, certificate verification, and skill demand"
     >
       {!data ? (
-        <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#3A0F34]/70">
+        <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#B0B0B0]">
           Loading platform analytics...
         </div>
       ) : (
@@ -154,50 +154,50 @@ export default function AdminDashboard() {
           {/* Summary KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
-                Total Students <Users className="w-4 h-4 text-[#EAAA00]" />
+              <div className="text-xs font-semibold text-[#B0B0B0] flex justify-between">
+                Total Students <Users className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF] mt-1">
                 {data.summary.total_students}
               </div>
-              <div className="text-[11px] text-[#3A0F34]/65">
+              <div className="text-[11px] text-[#B0B0B0]">
                 {data.summary.total_club_heads} club heads ·{' '}
                 {data.summary.new_users_logged_in_today ?? 0} new logged in today
               </div>
             </div>
 
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
-                Total Clubs <FolderKanban className="w-4 h-4 text-[#EAAA00]" />
+              <div className="text-xs font-semibold text-[#B0B0B0] flex justify-between">
+                Total Clubs <FolderKanban className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF] mt-1">
                 {data.summary.total_clubs}
               </div>
-              <div className="text-[11px] font-semibold text-[#3A0F34]/75">
+              <div className="text-[11px] font-semibold text-[#007BA7]">
                 {data.summary.pending_clubs} pending approval
               </div>
             </div>
 
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
-                Applications <FileText className="w-4 h-4 text-[#EAAA00]" />
+              <div className="text-xs font-semibold text-[#B0B0B0] flex justify-between">
+                Applications <FileText className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF] mt-1">
                 {data.summary.total_applications}
               </div>
-              <div className="text-[11px] font-semibold text-[#3A0F34]">
+              <div className="text-[11px] font-semibold text-[#FF2D95]">
                 {data.summary.selection_rate_percentage}% selection rate
               </div>
             </div>
 
             <div className="glass-panel rounded-2xl p-4">
-              <div className="text-xs font-semibold text-[#3A0F34]/70 flex justify-between">
-                Review Queues <ShieldAlert className="w-4 h-4 text-[#EAAA00]" />
+              <div className="text-xs font-semibold text-[#B0B0B0] flex justify-between">
+                Review Queues <ShieldAlert className="w-4 h-4 text-[#FF2D95]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34] mt-1">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF] mt-1">
                 {data.summary.pending_certificates}
               </div>
-              <div className="text-[11px] text-[#3A0F34]/65">
+              <div className="text-[11px] text-[#B0B0B0]">
                 pending certs · {data.summary.open_reports} open reports
               </div>
             </div>
@@ -206,24 +206,24 @@ export default function AdminDashboard() {
           {/* Analytics Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className="glass-panel rounded-3xl p-6 space-y-4">
-              <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-[#EAAA00]" /> Popular Clubs by Applications
+              <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-[#007BA7]" /> Popular Clubs by Applications
               </h2>
               {data.analytics.popular_clubs.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/65">No application data yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No application data yet.</p>
               ) : (
                 <div className="space-y-3">
                   {data.analytics.popular_clubs.map((c) => {
                     const max = Math.max(1, ...data.analytics.popular_clubs.map((x) => x.applications));
                     return (
-                      <div key={c.club_name} className="space-y-1 text-xs text-[#3A0F34]">
+                      <div key={c.club_name} className="space-y-1 text-xs text-[#FFFFFF]">
                         <div className="flex justify-between">
                           <span className="font-medium">{c.club_name}</span>
-                          <span className="font-bold text-[#3A0F34]">{c.applications}</span>
+                          <span className="font-bold text-[#007BA7]">{c.applications}</span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#3A0F34]/12 overflow-hidden">
+                        <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#3A0F34] to-[#EAAA00]"
+                            className="h-full bg-gradient-to-r from-[#007BA7] to-[#FF2D95]"
                             style={{ width: `${(c.applications / max) * 100}%` }}
                           />
                         </div>
@@ -235,11 +235,11 @@ export default function AdminDashboard() {
             </section>
 
             <section className="glass-panel rounded-3xl p-6 space-y-4">
-              <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#EAAA00]" /> Most Requested Club Skills
+              <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                <Award className="w-5 h-5 text-[#FF2D95]" /> Most Requested Club Skills
               </h2>
               {data.analytics.most_requested_skills.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/65">No skill requirement data yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No skill requirement data yet.</p>
               ) : (
                 <div className="space-y-3">
                   {data.analytics.most_requested_skills.map((s) => {
@@ -248,14 +248,14 @@ export default function AdminDashboard() {
                       ...data.analytics.most_requested_skills.map((x) => x.club_count)
                     );
                     return (
-                      <div key={s.skill_name} className="space-y-1 text-xs text-[#3A0F34]">
+                      <div key={s.skill_name} className="space-y-1 text-xs text-[#FFFFFF]">
                         <div className="flex justify-between">
                           <span className="font-medium">{s.skill_name}</span>
-                          <span className="font-bold text-[#3A0F34]">{s.club_count} clubs</span>
+                          <span className="font-bold text-[#FF2D95]">{s.club_count} clubs</span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#3A0F34]/12 overflow-hidden">
+                        <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                           <div
-                            className="h-full bg-[#3A0F34]"
+                            className="h-full bg-[#007BA7]"
                             style={{ width: `${(s.club_count / max) * 100}%` }}
                           />
                         </div>
@@ -267,19 +267,19 @@ export default function AdminDashboard() {
             </section>
 
             <section className="glass-panel rounded-3xl p-6 space-y-3">
-              <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+              <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
                 Active Student Departments
               </h2>
               {data.analytics.active_departments.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/65">No department data yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No department data yet.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {data.analytics.active_departments.map((d) => (
                     <span
                       key={d.department}
-                      className="px-3 py-1.5 rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 text-xs text-[#3A0F34]"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/15 text-xs text-[#B0B0B0]"
                     >
-                      {d.department}: <strong className="text-[#3A0F34]">{d.students}</strong>
+                      {d.department}: <strong className="text-[#FFFFFF]">{d.students}</strong>
                     </span>
                   ))}
                 </div>
@@ -287,19 +287,19 @@ export default function AdminDashboard() {
             </section>
 
             <section className="glass-panel rounded-3xl p-6 space-y-3">
-              <h2 className="font-heading font-bold text-lg text-[#3A0F34]">
+              <h2 className="font-heading font-bold text-lg text-[#FFFFFF]">
                 Application Breakdown
               </h2>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(data.analytics.application_statistics).length === 0 ? (
-                  <p className="text-xs text-[#3A0F34]/65">No applications yet.</p>
+                  <p className="text-xs text-[#B0B0B0]">No applications yet.</p>
                 ) : (
                   Object.entries(data.analytics.application_statistics).map(([status, count]) => (
                     <span
                       key={status}
-                      className="px-3 py-1.5 rounded-xl bg-[#3A0F34] text-xs text-[#DDE3E8]"
+                      className="px-3 py-1.5 rounded-xl bg-[#007BA7]/15 border border-[#007BA7]/40 text-xs text-[#FFFFFF]"
                     >
-                      {status}: <strong className="text-[#EAAA00]">{count}</strong>
+                      {status}: <strong className="text-[#FF2D95]">{count}</strong>
                     </span>
                   ))
                 )}
@@ -308,13 +308,13 @@ export default function AdminDashboard() {
           </div>
 
           {/* Admin Email Diagnostics & Failed Notification Retry */}
-          <section className="glass-panel rounded-3xl p-6 space-y-5 border-[#3A0F34]/20">
+          <section className="glass-panel rounded-3xl p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                  <Mail className="w-5 h-5 text-[#EAAA00]" /> SMTP Email Diagnostics &amp; Notification Outbox
+                <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                  <Mail className="w-5 h-5 text-[#007BA7]" /> SMTP Email Diagnostics &amp; Notification Outbox
                 </h2>
-                <p className="text-xs text-[#3A0F34]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   Verify live Gmail SMTP connection, send controlled test emails, and retry failed coordinator/student notifications.
                 </p>
               </div>
@@ -322,33 +322,33 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={handleVerifySmtp}
                 disabled={verifyingSmtp}
-                className="px-4 py-2 rounded-xl btn-aubergine text-xs font-semibold inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl btn-cerulean text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-[#EAAA00] ${verifyingSmtp ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${verifyingSmtp ? 'animate-spin' : ''}`} />
                 <span>{verifyingSmtp ? 'Verifying...' : 'Verify Live SMTP'}</span>
               </button>
             </div>
 
             {emailStatus && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="rounded-xl bg-[#3A0F34] text-[#DDE3E8] p-3">
-                  <div className="text-[#DDE3E8]/65">Delivery Mode</div>
-                  <div className="font-bold text-[#EAAA00] mt-0.5">{emailStatus.delivery_mode}</div>
+                <div className="rounded-xl bg-[#007BA7]/15 border border-[#007BA7]/45 text-[#FFFFFF] p-3">
+                  <div className="text-[#B0B0B0]">Delivery Mode</div>
+                  <div className="font-bold text-[#FF2D95] mt-0.5">{emailStatus.delivery_mode}</div>
                 </div>
-                <div className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-[#3A0F34]">
-                  <div className="text-[#3A0F34]/65">MAIL_TEST_MODE</div>
+                <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-[#FFFFFF]">
+                  <div className="text-[#B0B0B0]">MAIL_TEST_MODE</div>
                   <div className="font-bold mt-0.5">
                     {emailStatus.mail_test_mode ? 'true (Local only)' : 'false (Live SMTP)'}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-[#3A0F34]">
-                  <div className="text-[#3A0F34]/65">SMTP Server</div>
+                <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-[#FFFFFF]">
+                  <div className="text-[#B0B0B0]">SMTP Server</div>
                   <div className="font-bold mt-0.5">
                     {emailStatus.mail_server ? `${emailStatus.mail_server}:${emailStatus.mail_port}` : 'Not configured'}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-[#3A0F34]">
-                  <div className="text-[#3A0F34]/65">Sender Account</div>
+                <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-[#FFFFFF]">
+                  <div className="text-[#B0B0B0]">Sender Account</div>
                   <div className="font-bold truncate mt-0.5">{emailStatus.mail_username || 'Not set'}</div>
                 </div>
               </div>
@@ -358,11 +358,11 @@ export default function AdminDashboard() {
               <div
                 className={`p-3 rounded-xl text-xs font-medium border flex items-center gap-2 ${
                   emailStatus.smtp_verified
-                    ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                    : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                    ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                    : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
                 }`}
               >
-                <CheckCircle2 className={`w-4 h-4 shrink-0 ${emailStatus.smtp_verified ? 'text-[#3A0F34]' : 'text-[#EAAA00]'}`} />
+                <CheckCircle2 className={`w-4 h-4 shrink-0 ${emailStatus.smtp_verified ? 'text-[#007BA7]' : 'text-[#FF2D95]'}`} />
                 <span>{emailStatus.smtp_verify_message}</span>
               </div>
             )}
@@ -371,8 +371,8 @@ export default function AdminDashboard() {
               <div
                 className={`p-3 rounded-xl text-xs font-medium border ${
                   emailMsg.type === 'ok'
-                    ? 'bg-[#EAAA00]/20 border-[#EAAA00] text-[#3A0F34]'
-                    : 'bg-[#3A0F34] border-[#3A0F34] text-[#DDE3E8]'
+                    ? 'bg-[#007BA7]/15 border-[#007BA7]/50 text-[#FFFFFF]'
+                    : 'bg-[#FF2D95]/15 border-[#FF2D95]/50 text-[#FFFFFF]'
                 }`}
               >
                 {emailMsg.text}
@@ -386,12 +386,12 @@ export default function AdminDashboard() {
                 value={testRecipient}
                 onChange={(e) => setTestRecipient(e.target.value)}
                 placeholder="Authorized test recipient email..."
-                className="flex-1 min-w-[220px] rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3.5 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                className="flex-1 min-w-[220px] rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
               />
               <button
                 type="submit"
                 disabled={sendingTest}
-                className="px-4 py-2 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{sendingTest ? 'Sending...' : 'Send Controlled Test Email'}</span>
@@ -400,20 +400,20 @@ export default function AdminDashboard() {
 
             {emailLogs.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-bold text-[#3A0F34]">Recent Notification Outbox</div>
+                <div className="text-xs font-bold text-[#FFFFFF]">Recent Notification Outbox</div>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
                   {emailLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#3A0F34]"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFFFFF]"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-[#3A0F34] truncate">
+                        <div className="font-bold text-[#FFFFFF] truncate">
                           [{log.recipient_role}] {log.recipient_email} — {log.subject}
                         </div>
-                        <div className="text-[11px] text-[#3A0F34]/70">
+                        <div className="text-[11px] text-[#B0B0B0]">
                           Status:{' '}
-                          <strong className={log.status === 'sent' ? 'text-[#3A0F34]' : 'text-[#3A0F34] underline'}>
+                          <strong className={log.status === 'sent' ? 'text-[#007BA7]' : 'text-[#FF2D95]'}>
                             {log.status}
                           </strong>
                           {log.error_message ? ` · ${log.error_message}` : ''}
@@ -424,7 +424,7 @@ export default function AdminDashboard() {
                           type="button"
                           disabled={retryingId === log.id}
                           onClick={() => handleRetryLog(log.id)}
-                          className="px-3 py-1.5 rounded-lg btn-marigold text-xs font-bold"
+                          className="px-3 py-1.5 rounded-lg btn-rose text-xs font-bold"
                         >
                           {retryingId === log.id ? 'Retrying...' : 'Retry'}
                         </button>

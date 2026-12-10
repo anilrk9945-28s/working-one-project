@@ -66,19 +66,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF] relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#007BA7]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#FF2D95]/10 blur-3xl" />
       <Navbar />
 
-      <main className="relative z-10 max-w-md mx-auto px-4 pt-32 pb-16">
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 border-[#3A0F34]/15">
+      <main className="relative z-10 max-w-md mx-auto px-4 pt-36 pb-16">
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 border-white/15">
           <div className="space-y-1">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#3A0F34] text-[#EAAA00] text-[11px] font-bold">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-[11px] font-bold">
               Club Connect Portal
             </span>
-            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#3A0F34] pt-1">
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FFFFFF] pt-1">
               {resetMode ? 'Reset Password' : 'Welcome Back'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#3A0F34]/75">
+            <p className="text-xs sm:text-sm text-[#B0B0B0]">
               {resetMode
                 ? 'Request a reset token and set a new password.'
                 : 'Sign in to your Student, Club Head, or Admin workspace.'}
@@ -86,12 +88,12 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-medium">
+            <div className="p-3 rounded-xl bg-[#FF2D95]/15 border border-[#FF2D95]/45 text-[#FFFFFF] text-xs font-medium">
               {error}
             </div>
           )}
           {resetMsg && (
-            <div className="p-3 rounded-xl bg-[#EAAA00]/20 border border-[#EAAA00]/60 text-[#3A0F34] text-xs font-medium break-all">
+            <div className="p-3 rounded-xl bg-[#007BA7]/20 border border-[#007BA7]/50 text-[#FFFFFF] text-xs font-medium break-all">
               {resetMsg}
             </div>
           )}
@@ -99,7 +101,7 @@ export default function LoginPage() {
           {!resetMode ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">
+                <label className="block text-xs font-semibold text-[#FFFFFF] mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -108,18 +110,18 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@college.edu"
-                  className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] focus:outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:outline-none focus:border-[#007BA7]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3A0F34] mb-1.5">Password</label>
+                <label className="block text-xs font-semibold text-[#FFFFFF] mb-1.5">Password</label>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-4 py-2.5 text-sm text-[#3A0F34] focus:outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-4 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 focus:outline-none focus:border-[#007BA7]"
                 />
               </div>
 
@@ -130,11 +132,11 @@ export default function LoginPage() {
                     setResetMode(true);
                     setError(null);
                   }}
-                  className="text-[#3A0F34] hover:text-[#EAAA00] underline"
+                  className="text-[#007BA7] hover:text-[#FF2D95] underline transition"
                 >
                   Forgot password?
                 </button>
-                <Link to="/register" className="text-[#3A0F34]/80 hover:text-[#3A0F34]">
+                <Link to="/register" className="text-[#B0B0B0] hover:text-[#FFFFFF] transition">
                   Create student account →
                 </Link>
               </div>
@@ -142,7 +144,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl btn-marigold font-nav text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 rounded-xl btn-cerulean font-nav text-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{loading ? 'Signing in...' : 'Sign In'}</span>
@@ -151,7 +153,7 @@ export default function LoginPage() {
           ) : (
             <div className="space-y-5">
               <form onSubmit={handleRequestReset} className="space-y-3">
-                <label className="block text-xs font-bold text-[#3A0F34]">Account Email</label>
+                <label className="block text-xs font-semibold text-[#FFFFFF]">Account Email</label>
                 <div className="flex gap-2">
                   <input
                     type="email"
@@ -159,25 +161,25 @@ export default function LoginPage() {
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     placeholder="student@college.edu"
-                    className="flex-1 rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34]"
+                    className="flex-1 rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] focus:outline-none focus:border-[#007BA7]"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl btn-aubergine text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl btn-dark text-xs font-semibold"
                   >
                     Send Token
                   </button>
                 </div>
               </form>
 
-              <form onSubmit={handleConfirmReset} className="space-y-3 pt-3 border-t border-[#3A0F34]/15">
+              <form onSubmit={handleConfirmReset} className="space-y-3 pt-3 border-t border-white/10">
                 <input
                   type="text"
                   required
                   value={resetToken}
                   onChange={(e) => setResetToken(e.target.value)}
                   placeholder="Paste reset token"
-                  className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] focus:outline-none focus:border-[#007BA7]"
                 />
                 <input
                   type="password"
@@ -186,11 +188,11 @@ export default function LoginPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New password (min 8 chars)"
-                  className="w-full rounded-xl bg-white/75 border border-[#3A0F34]/20 px-3 py-2 text-sm text-[#3A0F34]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-[#FFFFFF] focus:outline-none focus:border-[#007BA7]"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl btn-marigold text-sm flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-xl btn-cerulean text-sm flex items-center justify-center gap-2"
                 >
                   <KeyRound className="w-4 h-4" /> Update Password
                 </button>
@@ -199,7 +201,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setResetMode(false)}
-                className="text-xs font-semibold text-[#3A0F34]/75 hover:text-[#3A0F34]"
+                className="text-xs font-semibold text-[#B0B0B0] hover:text-[#FFFFFF]"
               >
                 ← Back to Login
               </button>

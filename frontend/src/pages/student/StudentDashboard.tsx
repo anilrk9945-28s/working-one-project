@@ -175,63 +175,63 @@ export default function StudentDashboard() {
           {/* Top KPI Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="glass-panel rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs text-[#3A0F34]/70 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[#B0B0B0] font-semibold">
                 <span>Profile Completion</span>
-                <UserCheck className="w-4 h-4 text-[#EAAA00]" />
+                <UserCheck className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                 {profile?.completion_percentage ?? 0}%
               </div>
-              <div className="w-full h-2 rounded-full bg-[#3A0F34]/12 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#3A0F34] to-[#EAAA00] transition-all"
+                  className="h-full bg-gradient-to-r from-[#007BA7] to-[#FF2D95] transition-all"
                   style={{ width: `${profile?.completion_percentage ?? 0}%` }}
                 />
               </div>
-              <Link to="/student/profile" className="text-xs text-[#3A0F34] font-semibold hover:text-[#EAAA00] transition block">
+              <Link to="/student/profile" className="text-xs text-[#007BA7] font-semibold hover:text-[#FF2D95] transition block">
                 Edit full profile →
               </Link>
             </div>
 
             <div className="glass-panel rounded-2xl p-5 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#3A0F34]/70 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[#B0B0B0] font-semibold">
                 <span>Joined Clubs</span>
-                <Users className="w-4 h-4 text-[#EAAA00]" />
+                <Users className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                 {joinedClubs.length}
               </div>
-              <Link to="/clubs" className="text-xs text-[#3A0F34] font-semibold hover:text-[#EAAA00] transition block">
+              <Link to="/clubs" className="text-xs text-[#007BA7] font-semibold hover:text-[#FF2D95] transition block">
                 Explore more clubs →
               </Link>
             </div>
 
             <div className="glass-panel rounded-2xl p-5 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#3A0F34]/70 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[#B0B0B0] font-semibold">
                 <span>Submitted Applications</span>
-                <FileText className="w-4 h-4 text-[#EAAA00]" />
+                <FileText className="w-4 h-4 text-[#007BA7]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                 {applications.length + oppApps.length}
-                <span className="text-xs font-normal text-[#3A0F34]/70 ml-1.5">
+                <span className="text-xs font-normal text-[#B0B0B0] ml-1.5">
                   ({applications.length} clubs · {oppApps.length} opps)
                 </span>
               </div>
-              <Link to="/history" className="text-xs text-[#3A0F34] font-semibold hover:text-[#EAAA00] transition block">
+              <Link to="/history" className="text-xs text-[#007BA7] font-semibold hover:text-[#FF2D95] transition block">
                 View full history →
               </Link>
             </div>
 
             <div className="glass-panel rounded-2xl p-5 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#3A0F34]/70 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[#B0B0B0] font-semibold">
                 <span>Achievements Earned</span>
-                <Trophy className="w-4 h-4 text-[#EAAA00]" />
+                <Trophy className="w-4 h-4 text-[#FF2D95]" />
               </div>
-              <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+              <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                 {earnedBadges.length}{' '}
-                <span className="text-sm font-normal text-[#3A0F34]/65">/ {achievements.length}</span>
+                <span className="text-sm font-normal text-[#B0B0B0]">/ {achievements.length}</span>
               </div>
-              <span className="text-[11px] text-[#3A0F34]/70 block">
+              <span className="text-[11px] text-[#B0B0B0] block">
                 {completedGapsCount} skill milestones closed
               </span>
             </div>
@@ -241,18 +241,18 @@ export default function StudentDashboard() {
           <form onSubmit={handleQuickUpdate} className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#3A0F34] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#EAAA00]" /> Quick-Update Skills, Interests &amp;
+                <h2 className="font-heading font-bold text-base sm:text-lg text-[#FFFFFF] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#FF2D95]" /> Quick-Update Skills, Interests &amp;
                   Career Goals
                 </h2>
-                <p className="text-xs text-[#3A0F34]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   Changes immediately recalculate your club and opportunity matches.
                 </p>
               </div>
               <button
                 type="submit"
                 disabled={savingQuick}
-                className="px-4 py-2 rounded-xl btn-marigold text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingQuick ? 'Saving...' : 'Save Updates'}</span>
@@ -261,17 +261,17 @@ export default function StudentDashboard() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#3A0F34]/80 mb-1">Add a New Skill</label>
+                <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">Add a New Skill</label>
                 <input
                   type="text"
                   value={quickSkill}
                   onChange={(e) => setQuickSkill(e.target.value)}
                   placeholder="e.g. Python, Machine Learning, React"
-                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#3A0F34]/80 mb-1">
+                <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">
                   Interests (comma-separated)
                 </label>
                 <input
@@ -279,17 +279,17 @@ export default function StudentDashboard() {
                   value={quickInterests}
                   onChange={(e) => setQuickInterests(e.target.value)}
                   placeholder="AI/ML, Robotics, Coding, Sports"
-                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#3A0F34]/80 mb-1">Career Goals</label>
+                <label className="block text-[11px] font-semibold text-[#B0B0B0] mb-1">Career Goals</label>
                 <input
                   type="text"
                   value={quickCareerGoals}
                   onChange={(e) => setQuickCareerGoals(e.target.value)}
                   placeholder="e.g. ML Engineer & Hackathon Builder"
-                  className="w-full rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                  className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/50 outline-none focus:border-[#007BA7]"
                 />
               </div>
             </div>
@@ -299,12 +299,12 @@ export default function StudentDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#EAAA00]" /> Top Recommended Clubs
+                <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-[#FF2D95]" /> Top Recommended Clubs
                 </h2>
                 <Link
                   to="/student/recommendations"
-                  className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00] transition inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95] transition inline-flex items-center gap-1"
                 >
                   Open AI Matcher <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -314,21 +314,21 @@ export default function StudentDashboard() {
                   <Link
                     key={rec.club_id}
                     to={`/clubs/${rec.club_id}`}
-                    className="block rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 hover:border-[#EAAA00] p-4 transition"
+                    className="block rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#007BA7] p-4 transition"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-heading font-bold text-base text-[#3A0F34]">
+                          <span className="font-heading font-bold text-base text-[#FFFFFF]">
                             {rec.club.name}
                           </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#EAAA00] text-[#3A0F34]">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#007BA7]/20 border border-[#007BA7]/40 text-[#FFFFFF]">
                             {rec.club.category}
                           </span>
                         </div>
-                        <p className="text-xs text-[#3A0F34]/75 mt-1">{rec.explanation}</p>
+                        <p className="text-xs text-[#B0B0B0] mt-1">{rec.explanation}</p>
                       </div>
-                      <span className="shrink-0 px-3 py-1 rounded-xl bg-[#3A0F34] text-[#EAAA00] font-bold text-sm">
+                      <span className="shrink-0 px-3 py-1 rounded-xl bg-[#FF2D95]/15 border border-[#FF2D95]/50 text-[#FF2D95] font-bold text-sm">
                         {rec.match_percentage}%
                       </span>
                     </div>
@@ -340,21 +340,21 @@ export default function StudentDashboard() {
             {/* Skill Development Progress */}
             <section className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                  <Target className="w-5 h-5 text-[#EAAA00]" /> Skill Development Progress
+                <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                  <Target className="w-5 h-5 text-[#007BA7]" /> Skill Development Progress
                 </h2>
-                <Link to="/student/skill-gaps" className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00] transition">
+                <Link to="/student/skill-gaps" className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95] transition">
                   Full Roadmap →
                 </Link>
               </div>
-              <div className="rounded-2xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-4 flex items-center justify-between text-xs text-[#3A0F34]">
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center justify-between text-xs text-[#FFFFFF]">
                 <span>Registered Skills: <strong>{profile?.skills?.length ?? 0}</strong></span>
-                <span className="px-2.5 py-0.5 rounded-md bg-[#EAAA00]/25 text-[#3A0F34] font-bold">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#007BA7]/20 border border-[#007BA7]/40 text-[#FFFFFF] font-bold">
                   {completedGapsCount} milestones completed
                 </span>
               </div>
               {domainGaps.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   All identified gaps for your selected interests are covered—or add interests above
                   to generate a personalized roadmap.
                 </p>
@@ -363,13 +363,13 @@ export default function StudentDashboard() {
                   {domainGaps.slice(0, 3).map((m) => (
                     <div
                       key={`${m.domain}-${m.skill_name}`}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-xs"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between font-bold text-[#3A0F34]">
+                      <div className="flex items-center justify-between font-bold text-[#FFFFFF]">
                         <span>{m.skill_name}</span>
-                        <span className="text-[#3A0F34]/75">{m.domain}</span>
+                        <span className="text-[#007BA7]">{m.domain}</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-[#3A0F34]/70 mt-0.5">{m.gap_type}</div>
+                      <div className="text-[11px] font-semibold text-[#B0B0B0] mt-0.5">{m.gap_type}</div>
                     </div>
                   ))}
                 </div>
@@ -381,14 +381,14 @@ export default function StudentDashboard() {
           <section className="glass-panel rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading font-bold text-lg text-[#3A0F34] flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[#EAAA00]" /> Achievements &amp; Activity Badges
+                <h2 className="font-heading font-bold text-lg text-[#FFFFFF] flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#FF2D95]" /> Achievements &amp; Activity Badges
                 </h2>
-                <p className="text-xs text-[#3A0F34]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   Badges are awarded automatically only when each corresponding milestone is verified.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#3A0F34] text-[#EAAA00] text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[#FF2D95]/15 border border-[#FF2D95]/40 text-[#FF2D95] text-xs font-bold">
                 {earnedBadges.length} of {achievements.length} unlocked
               </span>
             </div>
@@ -399,28 +399,28 @@ export default function StudentDashboard() {
                   key={badge.badge_key}
                   className={`rounded-2xl p-4 border transition ${
                     badge.earned
-                      ? 'bg-[#3A0F34] text-[#DDE3E8] border-[#EAAA00]/60 shadow-md'
-                      : 'bg-[#3A0F34]/5 text-[#3A0F34] border-[#3A0F34]/12 opacity-80'
+                      ? 'bg-[#007BA7]/15 text-[#FFFFFF] border-[#007BA7]/50 shadow-glass'
+                      : 'bg-white/[0.02] text-[#B0B0B0] border-white/10 opacity-75'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className={`font-heading font-bold text-sm ${badge.earned ? 'text-[#DDE3E8]' : 'text-[#3A0F34]'}`}>
+                    <div className={`font-heading font-bold text-sm ${badge.earned ? 'text-[#FFFFFF]' : 'text-[#B0B0B0]'}`}>
                       {badge.title}
                     </div>
                     {badge.earned ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#EAAA00] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#FF2D95] shrink-0" />
                     ) : (
-                      <Lock className="w-4 h-4 text-[#3A0F34]/45 shrink-0" />
+                      <Lock className="w-4 h-4 text-[#B0B0B0]/50 shrink-0" />
                     )}
                   </div>
-                  <p className={`text-xs mt-1 ${badge.earned ? 'text-[#DDE3E8]/80' : 'text-[#3A0F34]/75'}`}>
+                  <p className="text-xs mt-1 text-[#B0B0B0]">
                     {badge.description}
                   </p>
-                  <div className={`text-[11px] mt-2.5 pt-2 border-t ${badge.earned ? 'border-[#DDE3E8]/15' : 'border-[#3A0F34]/12'}`}>
+                  <div className={`text-[11px] mt-2.5 pt-2 border-t ${badge.earned ? 'border-[#007BA7]/30' : 'border-white/10'}`}>
                     {badge.earned ? (
-                      <span className="text-[#EAAA00] font-semibold">{badge.verification_source}</span>
+                      <span className="text-[#007BA7] font-semibold">{badge.verification_source}</span>
                     ) : (
-                      <span className="text-[#3A0F34]/65">Unlock: {badge.requirement}</span>
+                      <span className="text-[#B0B0B0]">Unlock: {badge.requirement}</span>
                     )}
                   </div>
                 </div>
@@ -432,13 +432,13 @@ export default function StudentDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <section className="glass-panel rounded-3xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-heading font-bold text-base text-[#3A0F34]">Joined Clubs</h3>
-                <Link to="/clubs" className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00]">
+                <h3 className="font-heading font-bold text-base text-[#FFFFFF]">Joined Clubs</h3>
+                <Link to="/clubs" className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95]">
                   Browse
                 </Link>
               </div>
               {joinedClubs.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   No clubs joined yet. Apply to open positions to join!
                 </p>
               ) : (
@@ -447,10 +447,10 @@ export default function StudentDashboard() {
                     <Link
                       key={c.id}
                       to={`/clubs/${c.club_id}`}
-                      className="block rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-xs hover:border-[#EAAA00]"
+                      className="block rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs hover:border-[#007BA7]"
                     >
-                      <div className="font-bold text-[#3A0F34]">{c.club_name}</div>
-                      <div className="text-[#3A0F34]/75 font-medium text-[11px]">{c.position_title}</div>
+                      <div className="font-bold text-[#FFFFFF]">{c.club_name}</div>
+                      <div className="text-[#B0B0B0] font-medium text-[11px]">{c.position_title}</div>
                     </Link>
                   ))}
                 </div>
@@ -459,24 +459,24 @@ export default function StudentDashboard() {
 
             <section className="glass-panel rounded-3xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-heading font-bold text-base text-[#3A0F34] flex items-center gap-1.5">
-                  <Bookmark className="w-4 h-4 text-[#EAAA00]" /> Saved Opportunities
+                <h3 className="font-heading font-bold text-base text-[#FFFFFF] flex items-center gap-1.5">
+                  <Bookmark className="w-4 h-4 text-[#FF2D95]" /> Saved Opportunities
                 </h3>
-                <Link to="/student/saved" className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00]">
+                <Link to="/student/saved" className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95]">
                   All
                 </Link>
               </div>
               {savedOpps.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/70">No saved opportunities yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No saved opportunities yet.</p>
               ) : (
                 <div className="space-y-2">
                   {savedOpps.slice(0, 3).map((s) => (
                     <div
                       key={s.id}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-xs text-[#3A0F34]"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs text-[#FFFFFF]"
                     >
                       <div className="font-bold truncate">{s.opportunity?.title}</div>
-                      <div className="text-[#3A0F34]/65 text-[11px]">
+                      <div className="text-[#B0B0B0] text-[11px]">
                         Due {s.opportunity?.registration_deadline}
                       </div>
                     </div>
@@ -487,24 +487,24 @@ export default function StudentDashboard() {
 
             <section className="glass-panel rounded-3xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-heading font-bold text-base text-[#3A0F34] flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#EAAA00]" /> Upcoming Events
+                <h3 className="font-heading font-bold text-base text-[#FFFFFF] flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#007BA7]" /> Upcoming Events
                 </h3>
-                <Link to="/opportunities" className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00]">
+                <Link to="/opportunities" className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95]">
                   Explore
                 </Link>
               </div>
               {recommendedOpps.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/70">No upcoming events matched yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No upcoming events matched yet.</p>
               ) : (
                 <div className="space-y-2">
                   {recommendedOpps.slice(0, 3).map((opp) => (
                     <div
                       key={opp.id}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-3 text-xs text-[#3A0F34]"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs text-[#FFFFFF]"
                     >
                       <div className="font-bold truncate">{opp.title}</div>
-                      <div className="text-[#3A0F34]/65 text-[11px]">
+                      <div className="text-[#B0B0B0] text-[11px]">
                         {opp.category} · Due {opp.registration_deadline}
                       </div>
                     </div>
@@ -515,21 +515,21 @@ export default function StudentDashboard() {
 
             <section className="glass-panel rounded-3xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-heading font-bold text-base text-[#3A0F34] flex items-center gap-1.5">
-                  <Bell className="w-4 h-4 text-[#EAAA00]" /> Applications &amp; Alerts
+                <h3 className="font-heading font-bold text-base text-[#FFFFFF] flex items-center gap-1.5">
+                  <Bell className="w-4 h-4 text-[#FF2D95]" /> Applications &amp; Alerts
                 </h3>
-                <Link to="/student/applications" className="text-xs font-semibold text-[#3A0F34] hover:text-[#EAAA00]">
+                <Link to="/student/applications" className="text-xs font-semibold text-[#007BA7] hover:text-[#FF2D95]">
                   All
                 </Link>
               </div>
               {applications.length === 0 && notifications.length === 0 ? (
-                <p className="text-xs text-[#3A0F34]/70">No applications or alerts yet.</p>
+                <p className="text-xs text-[#B0B0B0]">No applications or alerts yet.</p>
               ) : (
                 <div className="space-y-2">
                   {applications.slice(0, 2).map((app) => (
                     <div
                       key={app.id}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-2.5 flex items-center justify-between gap-2 text-xs text-[#3A0F34]"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 flex items-center justify-between gap-2 text-xs text-[#FFFFFF]"
                     >
                       <span className="truncate font-semibold">{app.position_title}</span>
                       <StatusBadge status={app.status} />
@@ -538,7 +538,7 @@ export default function StudentDashboard() {
                   {notifications.slice(0, 2).map((n) => (
                     <div
                       key={n.id}
-                      className="rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 p-2.5 text-xs text-[#3A0F34]"
+                      className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 text-xs text-[#FFFFFF]"
                     >
                       <div className="font-bold truncate">{n.title}</div>
                     </div>

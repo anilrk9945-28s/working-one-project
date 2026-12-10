@@ -41,22 +41,22 @@ export default function StudentApplicationsPage() {
     >
       <div className="space-y-4">
         {msg && (
-          <div className="p-3 rounded-xl bg-[#3A0F34] border border-[#3A0F34] text-[#DDE3E8] text-xs font-medium">
+          <div className="p-3 rounded-xl bg-[#FF2D95]/15 border border-[#FF2D95]/50 text-[#FFFFFF] text-xs font-medium">
             {msg}
           </div>
         )}
         {loading ? (
-          <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#3A0F34]/70">
+          <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#B0B0B0]">
             Loading applications...
           </div>
         ) : applications.length === 0 ? (
           <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-            <p className="text-sm text-[#3A0F34]/75">
+            <p className="text-sm text-[#B0B0B0]">
               You haven&apos;t applied to any club positions yet.
             </p>
             <Link
               to="/clubs"
-              className="inline-block px-5 py-2.5 rounded-xl btn-marigold font-bold text-xs"
+              className="inline-block px-5 py-2.5 rounded-xl btn-cerulean font-bold text-xs"
             >
               Explore Clubs
             </Link>
@@ -69,13 +69,13 @@ export default function StudentApplicationsPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/clubs/${app.club_id}`}
-                      className="font-heading font-bold text-lg text-[#3A0F34] hover:text-[#EAAA00] transition"
+                      className="font-heading font-bold text-lg text-[#FFFFFF] hover:text-[#007BA7] transition"
                     >
                       {app.position_title}
                     </Link>
                     <StatusBadge status={app.status} />
                   </div>
-                  <div className="text-xs text-[#3A0F34]/70 mt-0.5">
+                  <div className="text-xs text-[#B0B0B0] mt-0.5">
                     {app.club_name} ({app.club_category}) · Applied{' '}
                     {new Date(app.applied_at).toLocaleDateString()}
                   </div>
@@ -84,23 +84,23 @@ export default function StudentApplicationsPage() {
                   <button
                     type="button"
                     onClick={() => withdraw(app.id)}
-                    className="px-3.5 py-1.5 rounded-xl border border-[#3A0F34]/25 text-[#3A0F34] hover:bg-[#3A0F34] hover:text-[#DDE3E8] font-semibold text-xs transition"
+                    className="px-3.5 py-1.5 rounded-xl btn-dark hover:border-[#FF2D95] text-xs transition"
                   >
                     Withdraw
                   </button>
                 )}
               </div>
 
-              <p className="text-xs sm:text-sm text-[#3A0F34]/85">{app.short_introduction}</p>
+              <p className="text-xs sm:text-sm text-[#B0B0B0]">{app.short_introduction}</p>
 
               {app.reviews && app.reviews.length > 0 && (
-                <div className="pt-3 border-t border-[#3A0F34]/12 space-y-1.5">
-                  <div className="text-[11px] uppercase tracking-wider font-semibold text-[#3A0F34]/60">
+                <div className="pt-3 border-t border-white/10 space-y-1.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-[#007BA7]">
                     Review Updates
                   </div>
                   {app.reviews.map((rev) => (
-                    <div key={rev.id} className="text-xs text-[#3A0F34]/85">
-                      <span className="font-bold text-[#3A0F34]">{rev.decision}</span>
+                    <div key={rev.id} className="text-xs text-[#B0B0B0]">
+                      <span className="font-bold text-[#FFFFFF]">{rev.decision}</span>
                       {rev.internal_comments ? ` — ${rev.internal_comments}` : ''}
                     </div>
                   ))}

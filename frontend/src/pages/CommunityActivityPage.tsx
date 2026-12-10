@@ -232,45 +232,45 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#3A0F34] text-[#EAAA00] font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#007BA7] to-[#FF2D95] text-[#FFFFFF] font-heading font-extrabold text-sm flex items-center justify-center shrink-0 shadow-blueGlow">
               {p.full_name.slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h3 className="font-heading font-bold text-base text-[#3A0F34] truncate">
+              <h3 className="font-heading font-bold text-base text-[#FFFFFF] truncate">
                 {p.full_name}
               </h3>
-              <p className="text-xs text-[#3A0F34]/70 truncate">
+              <p className="text-xs text-[#B0B0B0] truncate">
                 {p.department || 'Department open'} · {p.academic_year || 'Student'}
               </p>
             </div>
           </div>
           {isTeamFinder && typeof p.team_synergy_score === 'number' && (
-            <span className="px-2.5 py-1 rounded-xl bg-[#EAAA00] text-[#3A0F34] font-bold text-xs shrink-0">
+            <span className="px-2.5 py-1 rounded-xl bg-[#FF2D95] text-[#FFFFFF] font-bold text-xs shrink-0 shadow-roseGlow">
               {p.team_synergy_score}% Synergy
             </span>
           )}
         </div>
 
-        {p.bio && <p className="text-xs text-[#3A0F34]/80 line-clamp-2">{p.bio}</p>}
+        {p.bio && <p className="text-xs text-[#B0B0B0] line-clamp-2">{p.bio}</p>}
 
         {isTeamFinder && p.synergy_reason && (
-          <div className="rounded-xl bg-[#EAAA00]/20 border border-[#EAAA00]/50 px-3 py-2 text-[11px] font-medium text-[#3A0F34]">
+          <div className="rounded-xl bg-[#007BA7]/15 border border-[#007BA7]/45 px-3 py-2 text-[11px] font-medium text-[#FFFFFF]">
             {p.synergy_reason}
           </div>
         )}
 
         <div>
-          <div className="text-[11px] font-semibold text-[#3A0F34]/70 mb-1.5">
+          <div className="text-[11px] font-semibold text-[#B0B0B0] mb-1.5">
             {isTeamFinder && p.complementary_skills?.length ? 'Complementary Skills' : 'Skills'}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {p.skills.length === 0 ? (
-              <span className="text-[11px] text-[#3A0F34]/55">Hidden or none added</span>
+              <span className="text-[11px] text-[#B0B0B0]/60">Hidden or none added</span>
             ) : (
               p.skills.slice(0, 5).map((sk) => (
                 <span
                   key={sk.skill_name}
-                  className="px-2 py-0.5 rounded-md bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[11px] font-semibold text-[#3A0F34]"
+                  className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-semibold text-[#FFFFFF]"
                 >
                   {sk.skill_name}
                 </span>
@@ -284,7 +284,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
             {p.interests.slice(0, 3).map((i) => (
               <span
                 key={i}
-                className="px-2 py-0.5 rounded-md bg-[#3A0F34] text-[#DDE3E8] text-[10px] font-medium"
+                className="px-2 py-0.5 rounded-md bg-[#007BA7]/20 border border-[#007BA7]/40 text-[#FFFFFF] text-[10px] font-medium"
               >
                 {i}
               </span>
@@ -293,29 +293,29 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
         )}
       </div>
 
-      <div className="pt-3 border-t border-[#3A0F34]/12 flex items-center gap-2">
+      <div className="pt-3 border-t border-white/10 flex items-center gap-2">
         <button
           type="button"
           onClick={() => setSelectedPeer(p)}
-          className="flex-1 py-2 px-3 rounded-xl border border-[#3A0F34]/20 bg-white/70 hover:border-[#EAAA00] text-xs font-semibold text-[#3A0F34] transition"
+          className="flex-1 py-2 px-3 rounded-xl btn-dark text-xs"
         >
           View Portfolio
         </button>
 
         {user?.role === 'student' && p.student_profile_id && (
           p.connection_status === 'Accepted' ? (
-            <span className="px-3 py-2 rounded-xl bg-[#3A0F34] text-[#EAAA00] text-xs font-semibold inline-flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" /> Connected
+            <span className="px-3 py-2 rounded-xl bg-[#007BA7]/20 border border-[#007BA7]/50 text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1">
+              <Check className="w-3.5 h-3.5 text-[#007BA7]" /> Connected
             </span>
           ) : p.connection_status === 'Sent' ? (
-            <span className="px-3 py-2 rounded-xl bg-[#3A0F34]/10 border border-[#3A0F34]/15 text-[#3A0F34]/75 text-xs font-medium">
+            <span className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-[#B0B0B0] text-xs font-medium">
               Requested
             </span>
           ) : p.connection_status === 'Incoming' && p.connection_id ? (
             <button
               type="button"
               onClick={() => handleRespondConnection(p.connection_id!, 'Accepted')}
-              className="px-3 py-2 rounded-xl btn-marigold text-xs"
+              className="px-3 py-2 rounded-xl btn-cerulean text-xs"
             >
               Accept
             </button>
@@ -324,7 +324,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               type="button"
               disabled={connectingId === p.student_profile_id}
               onClick={() => handleConnect(p.student_profile_id!)}
-              className="px-3.5 py-2 rounded-xl btn-marigold text-xs inline-flex items-center gap-1"
+              className="px-3.5 py-2 rounded-xl btn-cerulean text-xs inline-flex items-center gap-1"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>{connectingId === p.student_profile_id ? 'Sending...' : 'Connect'}</span>
@@ -339,32 +339,32 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
     <div className="space-y-6">
       {/* Incoming Connection Requests */}
       {incomingRequests.length > 0 && (
-        <div className="glass-panel rounded-2xl p-4 border-[#EAAA00]/60 space-y-3">
-          <div className="text-xs font-bold text-[#3A0F34] flex items-center gap-1.5">
-            <Handshake className="w-4 h-4 text-[#EAAA00]" /> Pending Teammate Connection Requests (
+        <div className="glass-panel rounded-2xl p-4 border-[#FF2D95]/50 space-y-3">
+          <div className="text-xs font-bold text-[#FF2D95] flex items-center gap-1.5">
+            <Handshake className="w-4 h-4" /> Pending Teammate Connection Requests (
             {incomingRequests.length})
           </div>
           <div className="flex flex-wrap gap-3">
             {incomingRequests.map((req) => (
               <div
                 key={req.id}
-                className="rounded-xl bg-white/75 border border-[#3A0F34]/15 px-3.5 py-2.5 flex items-center gap-3 text-xs"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 flex items-center gap-3 text-xs"
               >
                 <div>
-                  <span className="font-bold text-[#3A0F34]">{req.requester_name}</span>
-                  <span className="text-[#3A0F34]/65 ml-1.5">({req.requester_department || 'Student'})</span>
+                  <span className="font-bold text-[#FFFFFF]">{req.requester_name}</span>
+                  <span className="text-[#B0B0B0] ml-1.5">({req.requester_department || 'Student'})</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleRespondConnection(req.id, 'Accepted')}
-                  className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] font-bold hover:opacity-90"
+                  className="px-2.5 py-1 rounded-lg btn-cerulean font-bold"
                 >
                   Accept
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRespondConnection(req.id, 'Declined')}
-                  className="px-2.5 py-1 rounded-lg bg-[#3A0F34] text-[#DDE3E8] hover:opacity-90"
+                  className="px-2.5 py-1 rounded-lg btn-dark hover:border-[#FF2D95]"
                 >
                   Decline
                 </button>
@@ -390,8 +390,8 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               onClick={() => setTab(item.key as 'peers' | 'team_finder' | 'activity')}
               className={`px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition ${
                 active
-                  ? 'btn-marigold'
-                  : 'glass-panel text-[#3A0F34] hover:border-[#EAAA00]'
+                  ? 'btn-cerulean'
+                  : 'glass-panel text-[#B0B0B0] hover:text-[#FFFFFF] hover:border-[#007BA7]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -406,13 +406,13 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
         <>
           <div className="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="relative sm:col-span-2">
-              <Search className="w-4 h-4 text-[#3A0F34]/50 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-[#B0B0B0] absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={peerSearch}
                 onChange={(e) => setPeerSearch(e.target.value)}
                 placeholder="Search students by name, bio, or interest..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/80 border border-[#3A0F34]/20 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
               />
             </div>
             <input
@@ -420,14 +420,14 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               value={peerSkill}
               onChange={(e) => setPeerSkill(e.target.value)}
               placeholder={tab === 'team_finder' ? 'Desired skill (e.g. React, UI/UX)' : 'Filter by skill'}
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
             />
             <input
               type="text"
               value={peerDept}
               onChange={(e) => setPeerDept(e.target.value)}
               placeholder="Filter by department (e.g. CSE)"
-              className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+              className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
             />
           </div>
 
@@ -438,22 +438,22 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
           ) : tab === 'team_finder' ? (
             user?.role !== 'student' ? (
               <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-                <h3 className="font-heading font-bold text-lg text-[#3A0F34]">
+                <h3 className="font-heading font-bold text-lg text-[#FFFFFF]">
                   Sign In to Match With Complementary Teammates
                 </h3>
-                <p className="text-xs text-[#3A0F34]/75 max-w-md mx-auto">
+                <p className="text-xs text-[#B0B0B0] max-w-md mx-auto">
                   Team Finder compares your skills against other students to recommend teammates
                   with complementary strengths (like Web Dev + UI/UX for Python/AI builders).
                 </p>
                 <Link
                   to="/login"
-                  className="inline-block px-5 py-2.5 rounded-xl btn-marigold text-xs"
+                  className="inline-block px-5 py-2.5 rounded-xl btn-cerulean text-xs"
                 >
                   Login to Use Team Finder
                 </Link>
               </div>
             ) : teammates.length === 0 ? (
-              <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/75">
+              <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#B0B0B0]">
                 No complementary teammates matched your current filters yet. Add skills to your
                 profile or broaden filters.
               </div>
@@ -463,7 +463,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               </div>
             )
           ) : peers.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/75">
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#B0B0B0]">
               No students match your current search filters.
             </div>
           ) : (
@@ -478,50 +478,50 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
           {stats && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="glass-panel rounded-2xl p-5 space-y-1">
-                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                <div className="text-xs text-[#B0B0B0] font-semibold flex items-center justify-between">
                   <span>New Users Logged In (24h)</span>
-                  <UserCheck className="w-4 h-4 text-[#EAAA00]" />
+                  <UserCheck className="w-4 h-4 text-[#007BA7]" />
                 </div>
-                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                   {stats.new_users_logged_in_today}
                 </div>
-                <div className="text-[11px] text-[#3A0F34]/65">
+                <div className="text-[11px] text-[#B0B0B0]">
                   {stats.new_users_logged_in_total} new users logged in this week
                 </div>
               </div>
               <div className="glass-panel rounded-2xl p-5 space-y-1">
-                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                <div className="text-xs text-[#B0B0B0] font-semibold flex items-center justify-between">
                   <span>Active Logins Today</span>
-                  <Clock className="w-4 h-4 text-[#EAAA00]" />
+                  <Clock className="w-4 h-4 text-[#FF2D95]" />
                 </div>
-                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                   {stats.active_logged_in_today}
                 </div>
-                <div className="text-[11px] text-[#3A0F34]/65">
+                <div className="text-[11px] text-[#B0B0B0]">
                   {stats.new_users_today} joined in last 24h
                 </div>
               </div>
               <div className="glass-panel rounded-2xl p-5 space-y-1">
-                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                <div className="text-xs text-[#B0B0B0] font-semibold flex items-center justify-between">
                   <span>Total Registered Students</span>
-                  <Users className="w-4 h-4 text-[#EAAA00]" />
+                  <Users className="w-4 h-4 text-[#007BA7]" />
                 </div>
-                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                   {stats.total_registered_students}
                 </div>
-                <div className="text-[11px] text-[#3A0F34]/65">
+                <div className="text-[11px] text-[#B0B0B0]">
                   {stats.new_users_this_week} joined this week
                 </div>
               </div>
               <div className="glass-panel rounded-2xl p-5 space-y-1">
-                <div className="text-xs text-[#3A0F34]/70 font-semibold flex items-center justify-between">
+                <div className="text-xs text-[#B0B0B0] font-semibold flex items-center justify-between">
                   <span>Total Login Sessions</span>
-                  <History className="w-4 h-4 text-[#EAAA00]" />
+                  <History className="w-4 h-4 text-[#FF2D95]" />
                 </div>
-                <div className="font-heading font-bold text-3xl text-[#3A0F34]">
+                <div className="font-heading font-bold text-3xl text-[#FFFFFF]">
                   {stats.total_login_sessions}
                 </div>
-                <div className="text-[11px] text-[#3A0F34]/65">Recorded across campus accounts</div>
+                <div className="text-[11px] text-[#B0B0B0]">Recorded across campus accounts</div>
               </div>
             </div>
           )}
@@ -540,8 +540,8 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                     onClick={() => setScope(t.key as 'all' | 'old' | 'new')}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                       scope === t.key
-                        ? 'btn-marigold'
-                        : 'bg-[#3A0F34]/8 text-[#3A0F34] hover:bg-[#3A0F34]/15'
+                        ? 'btn-cerulean'
+                        : 'bg-white/5 text-[#B0B0B0] hover:text-[#FFFFFF] hover:bg-white/10'
                     }`}
                   >
                     {t.label}
@@ -551,7 +551,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'oldest' | 'recent_login')}
-                className="rounded-xl bg-white/85 border border-[#3A0F34]/20 px-3 py-1.5 text-xs text-[#3A0F34] outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-[#111318] border border-white/15 px-3 py-1.5 text-xs text-[#FFFFFF] outline-none focus:border-[#007BA7]"
               >
                 <option value="oldest">Sort: Old / Existing Users First</option>
                 <option value="recent_login">Sort: Most Recent Login</option>
@@ -564,21 +564,21 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name or department..."
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
               />
               <input
                 type="text"
                 value={clubFilter}
                 onChange={(e) => setClubFilter(e.target.value)}
                 placeholder="Filter by club applied"
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
               />
               <input
                 type="text"
                 value={skillFilter}
                 onChange={(e) => setSkillFilter(e.target.value)}
                 placeholder="Filter by skill or interest"
-                className="rounded-xl bg-white/80 border border-[#3A0F34]/20 px-3 py-2 text-xs text-[#3A0F34] placeholder:text-[#3A0F34]/50 outline-none focus:border-[#EAAA00]"
+                className="rounded-xl bg-white/[0.04] border border-white/15 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#B0B0B0]/60 outline-none focus:border-[#007BA7]"
               />
             </div>
           </div>
@@ -588,7 +588,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
           ) : loading ? (
             <CardGridSkeleton count={3} />
           ) : users.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#3A0F34]/70">
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#B0B0B0]">
               No matching users found.
             </div>
           ) : (
@@ -598,20 +598,20 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading font-bold text-lg text-[#3A0F34]">
+                        <h3 className="font-heading font-bold text-lg text-[#FFFFFF]">
                           {u.full_name}
                         </h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EAAA00] text-[#3A0F34]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF2D95] text-[#FFFFFF]">
                           {u.member_type}
                         </span>
                       </div>
-                      <p className="text-xs text-[#3A0F34]/70 mt-1">
+                      <p className="text-xs text-[#B0B0B0] mt-1">
                         {u.department || 'Department not set'} · {u.academic_year || 'Year not set'}
                       </p>
                     </div>
                     <div className="text-right text-xs">
-                      <div className="text-[#3A0F34] font-bold">{u.login_count} logins</div>
-                      <div className="text-[#3A0F34]/65">
+                      <div className="text-[#007BA7] font-bold">{u.login_count} logins</div>
+                      <div className="text-[#B0B0B0]">
                         {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'N/A'}
                       </div>
                     </div>
@@ -622,7 +622,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                         <Link
                           key={ca.application_id}
                           to={`/clubs/${ca.club_id}`}
-                          className="px-3 py-1 rounded-xl bg-[#3A0F34]/5 border border-[#3A0F34]/12 text-xs text-[#3A0F34] flex items-center gap-2 hover:border-[#EAAA00]"
+                          className="px-3 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#FFFFFF] flex items-center gap-2 hover:border-[#007BA7]"
                         >
                           <span className="font-semibold">{ca.club_name}</span>
                           <StatusBadge status={ca.status} />
@@ -639,41 +639,41 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
 
       {/* Portfolio Modal */}
       {selectedPeer && (
-        <div className="fixed inset-0 z-50 bg-[#3A0F34]/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-3xl bg-[#3A0F34] text-[#DDE3E8] border border-[#EAAA00]/45 p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-xl rounded-3xl bg-[#0A0A0A] text-[#FFFFFF] border border-[#007BA7]/45 p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-heading font-bold text-xl text-[#DDE3E8]">
+                <h3 className="font-heading font-bold text-xl text-[#FFFFFF]">
                   {selectedPeer.full_name}
                 </h3>
-                <p className="text-xs text-[#DDE3E8]/75">
+                <p className="text-xs text-[#B0B0B0]">
                   {selectedPeer.department || 'Student'} · {selectedPeer.academic_year || 'Campus'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedPeer(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-[#EAAA00] hover:text-[#3A0F34] text-[#DDE3E8] transition"
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-[#FF2D95] text-[#FFFFFF] transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {selectedPeer.bio && <p className="text-sm text-[#DDE3E8]/90">{selectedPeer.bio}</p>}
+            {selectedPeer.bio && <p className="text-sm text-[#B0B0B0]">{selectedPeer.bio}</p>}
             {selectedPeer.career_goals && (
-              <div className="rounded-xl bg-white/10 border border-white/15 p-3 text-xs text-[#DDE3E8]">
-                <strong className="text-[#EAAA00]">Career Goal: </strong>
+              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs text-[#FFFFFF]">
+                <strong className="text-[#007BA7]">Career Goal: </strong>
                 {selectedPeer.career_goals}
               </div>
             )}
 
             <div>
-              <div className="text-xs font-semibold text-[#EAAA00] mb-2">Skills &amp; Strengths</div>
+              <div className="text-xs font-semibold text-[#FF2D95] mb-2">Skills &amp; Strengths</div>
               <div className="flex flex-wrap gap-1.5">
                 {selectedPeer.skills.map((s) => (
                   <span
                     key={s.skill_name}
-                    className="px-2.5 py-1 rounded-lg bg-[#EAAA00] text-[#3A0F34] font-bold text-xs"
+                    className="px-2.5 py-1 rounded-lg bg-[#007BA7] text-[#FFFFFF] font-bold text-xs"
                   >
                     {s.skill_name} ({s.proficiency})
                   </span>
@@ -681,7 +681,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                 {selectedPeer.non_technical_skills.map((ns) => (
                   <span
                     key={ns}
-                    className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[#DDE3E8] text-xs"
+                    className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[#FFFFFF] text-xs"
                   >
                     {ns}
                   </span>
@@ -690,9 +690,9 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
             </div>
 
             <div>
-              <div className="text-xs font-semibold text-[#EAAA00] mb-2">Projects &amp; Portfolio</div>
+              <div className="text-xs font-semibold text-[#007BA7] mb-2">Projects &amp; Portfolio</div>
               {selectedPeer.projects.length === 0 ? (
-                <p className="text-xs text-[#DDE3E8]/70">
+                <p className="text-xs text-[#B0B0B0]">
                   No public projects shared (respecting student privacy settings).
                 </p>
               ) : (
@@ -700,35 +700,35 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                   {selectedPeer.projects.map((proj, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl bg-white/10 border border-white/15 p-3 text-xs space-y-1"
+                      className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs space-y-1"
                     >
-                      <div className="font-semibold text-[#DDE3E8] flex items-center justify-between">
+                      <div className="font-semibold text-[#FFFFFF] flex items-center justify-between">
                         <span>{proj.title}</span>
                         {proj.link && (
                           <a
                             href={proj.link}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#EAAA00] inline-flex items-center gap-1 hover:underline"
+                            className="text-[#007BA7] inline-flex items-center gap-1 hover:underline"
                           >
                             Link <ExternalLink className="w-3 h-3" />
                           </a>
                         )}
                       </div>
-                      <p className="text-[#DDE3E8]/80">{proj.description}</p>
+                      <p className="text-[#B0B0B0]">{proj.description}</p>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-3 text-xs pt-2 border-t border-white/15">
+            <div className="flex flex-wrap gap-3 text-xs pt-2 border-t border-white/10">
               {selectedPeer.github_url && (
                 <a
                   href={selectedPeer.github_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#EAAA00] hover:underline inline-flex items-center gap-1"
+                  className="text-[#007BA7] hover:underline inline-flex items-center gap-1"
                 >
                   GitHub <ExternalLink className="w-3 h-3" />
                 </a>
@@ -738,7 +738,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
                   href={selectedPeer.portfolio_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#DDE3E8] hover:text-[#EAAA00] underline inline-flex items-center gap-1"
+                  className="text-[#FF2D95] underline inline-flex items-center gap-1"
                 >
                   Portfolio <ExternalLink className="w-3 h-3" />
                 </a>
@@ -746,7 +746,7 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
               {selectedPeer.email && (
                 <a
                   href={`mailto:${selectedPeer.email}`}
-                  className="text-[#EAAA00] hover:underline"
+                  className="text-[#007BA7] hover:underline"
                 >
                   {selectedPeer.email}
                 </a>
@@ -760,17 +760,17 @@ export default function CommunityActivityPage({ standalone = false }: { standalo
 
   if (standalone) {
     return (
-      <div className="min-h-screen bg-[#DDE3E8] text-[#3A0F34]">
+      <div className="min-h-screen bg-[#0A0A0A] text-[#FFFFFF]">
         <Navbar />
-        <header className="bg-[#3A0F34] text-[#DDE3E8] pt-28 pb-12 px-4 sm:px-6 lg:px-10 rounded-b-[2rem] shadow-lg">
+        <header className="hero-jet-gradient border-b border-white/10 pt-32 pb-12 px-4 sm:px-6 lg:px-10">
           <div className="max-w-7xl mx-auto">
-            <span className="text-xs uppercase tracking-widest text-[#EAAA00] font-semibold">
+            <span className="text-xs uppercase tracking-widest text-[#FF2D95] font-semibold">
               Student Networking &amp; Team Finder
             </span>
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl mt-1">
-              Campus <span className="text-[#EAAA00]">Community</span> &amp; Teammates
+              Campus <span className="text-[#007BA7]">Community</span> &amp; Teammates
             </h1>
-            <p className="text-sm text-[#DDE3E8]/80 mt-1.5 max-w-2xl">
+            <p className="text-sm text-[#B0B0B0] mt-1.5 max-w-2xl">
               Discover students across departments, view portfolios, and match with teammates
               who have complementary skills.
             </p>
