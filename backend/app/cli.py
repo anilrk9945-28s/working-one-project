@@ -270,6 +270,7 @@ def seed_catalog_data() -> tuple[int, int, int]:
             existing_skills[s_name.lower()] = skill
         skill_map[s_name] = skill
 
+    today = date.today()
     existing_clubs = {c.name.lower(): c for c in Club.query.all()}
     created_clubs = 0
     for club_def in DEFAULT_CLUBS:
@@ -277,6 +278,12 @@ def seed_catalog_data() -> tuple[int, int, int]:
         if club:
             if not club.logo_url and club_def.get("logo_url"):
                 club.logo_url = club_def["logo_url"]
+            # Keep built-in seeded clubs & open positions from silently expiring after 30-45 days
+            if club.application_deadline and club.application_deadline < today:
+                club.application_deadline = today + timedelta(days=45)
+            for pos in club.positions or []:
+                if pos.status == "Open" and pos.application_deadline and pos.application_deadline < today:
+                    pos.application_deadline = today + timedelta(days=30)
         else:
             club = Club(
                 name=club_def["name"],
@@ -482,8 +489,15 @@ def seed_catalog_data() -> tuple[int, int, int]:
     created_opps = 0
     for opp_def in default_opportunities:
         existing_opp = existing_opps.get(opp_def["title"].lower())
-        if not existing_opp:
-            start_d = date.today() + timedelta(days=opp_def["days_until"])
+        if existing_opp:
+            # Roll forward expired built-in catalog opportunities so Upcoming Events never drops to 0
+            if existing_opp.registration_deadline and existing_opp.registration_deadline < today:
+                start_d = today + timedelta(days=opp_def["days_until"])
+                existing_opp.start_date = start_d
+                existing_opp.end_date = start_d + timedelta(days=1)
+                existing_opp.registration_deadline = start_d - timedelta(days=2)
+        else:
+            start_d = today + timedelta(days=opp_def["days_until"])
             db.session.add(
                 Opportunity(
                     title=opp_def["title"],

@@ -643,11 +643,11 @@ def test_database_url_ssl_normalization_and_wsgi_entrypoint(monkeypatch):
     monkeypatch.delenv("MYSQL_SSL_CA", raising=False)
     monkeypatch.delenv("MYSQL_SSL", raising=False)
     opts = _build_engine_options(cleaned, ssl_on, ssl_ca)
-    assert opts["connect_args"] == {"ssl": {"check_hostname": False}}
+    assert opts["connect_args"] == {"connect_timeout": 10, "ssl": {"check_hostname": False}}
 
     monkeypatch.setenv("MYSQL_SSL", "true")
     opts_env = _build_engine_options("mysql+pymysql://u:p@h:3306/db")
-    assert opts_env["connect_args"] == {"ssl": {"check_hostname": False}}
+    assert opts_env["connect_args"] == {"connect_timeout": 10, "ssl": {"check_hostname": False}}
 
     pg_clean, pg_ssl, _ = _split_database_url_and_ssl(
         "postgresql://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
@@ -1401,3 +1401,32 @@ def test_ai_match_natural_interests_dancing_music_sports_and_unrelated_low_score
         },
     )
     assert max(r["match_percentage"] for r in noise_res.get_json()["recommendations"]) <= 25
+
+
+def test_seed_catalog_rolls_forward_expired_builtin_deadlines(app):
+    from app.cli import seed_catalog_data
+    from app.extensions import db
+    from app.models import Club, ClubPosition, Opportunity
+
+    past = date.today() - timedelta(days=5)
+    with app.app_context():
+        seed_catalog_data()
+        club = Club.query.filter_by(category="Dance").first()
+        pos = ClubPosition.query.filter_by(club_id=club.id).first()
+        opp = Opportunity.query.filter_by(title="National Full-Stack & Cloud Engineering Hackathon").first()
+        assert club and pos and opp
+
+        club.application_deadline = past
+        pos.application_deadline = past
+        opp.registration_deadline = past
+        opp.start_date = past
+        opp.end_date = past
+        db.session.commit()
+
+        seed_catalog_data()
+        db.session.refresh(club)
+        db.session.refresh(pos)
+        db.session.refresh(opp)
+        assert club.application_deadline > date.today()
+        assert pos.application_deadline > date.today()
+        assert opp.registration_deadline > date.today()

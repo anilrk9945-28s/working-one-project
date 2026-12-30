@@ -157,7 +157,9 @@ def _build_engine_options(
     uses_pooler: bool = False,
 ) -> dict:
     db_str = str(db_url)
-    if db_str.startswith("postgresql") and (uses_pooler or os.getenv("VERCEL")):
+    if (db_str.startswith("postgresql") and (uses_pooler or os.getenv("VERCEL"))) or (
+        db_str.startswith("mysql") and os.getenv("VERCEL")
+    ):
         options: dict = {"poolclass": NullPool}
     else:
         options = {
@@ -165,6 +167,7 @@ def _build_engine_options(
             "pool_recycle": 280,
         }
     if db_str.startswith("mysql"):
+        connect_args: dict = {"connect_timeout": 10}
         ssl_ca = os.getenv("MYSQL_SSL_CA", "").strip() or (url_ssl_ca or "")
         ssl_env = os.getenv("MYSQL_SSL", "").strip().lower()
         ssl_enabled = url_ssl_enabled or (
@@ -173,15 +176,17 @@ def _build_engine_options(
         if ssl_ca:
             if "BEGIN CERTIFICATE" in ssl_ca:
                 pem_text = ssl_ca.replace("\\n", "\n")
-                options["connect_args"] = {"ssl": ssl.create_default_context(cadata=pem_text)}
+                connect_args["ssl"] = ssl.create_default_context(cadata=pem_text)
             else:
-                options["connect_args"] = {"ssl": {"ca": ssl_ca}}
+                connect_args["ssl"] = {"ca": ssl_ca}
         elif ssl_enabled:
             if ssl_env in {"verify-ca", "verify-full"}:
-                options["connect_args"] = {"ssl": ssl.create_default_context()}
+                connect_args["ssl"] = ssl.create_default_context()
             else:
-                options["connect_args"] = {"ssl": {"check_hostname": False}}
+                connect_args["ssl"] = {"check_hostname": False}
+        options["connect_args"] = connect_args
     elif db_str.startswith("postgresql+pg8000"):
+        connect_args = {"timeout": 15}
         ssl_ca = os.getenv("POSTGRES_SSL_CA", "").strip() or os.getenv("MYSQL_SSL_CA", "").strip() or (url_ssl_ca or "")
         ssl_env = (os.getenv("POSTGRES_SSL", "") or os.getenv("MYSQL_SSL", "")).strip().lower()
         is_managed_pg = ("supabase" in db_str) or ("neon.tech" in db_str)
@@ -191,17 +196,18 @@ def _build_engine_options(
         if ssl_ca:
             if "BEGIN CERTIFICATE" in ssl_ca:
                 pem_text = ssl_ca.replace("\\n", "\n")
-                options["connect_args"] = {"ssl_context": ssl.create_default_context(cadata=pem_text)}
+                connect_args["ssl_context"] = ssl.create_default_context(cadata=pem_text)
             else:
-                options["connect_args"] = {"ssl_context": ssl.create_default_context(cafile=ssl_ca)}
+                connect_args["ssl_context"] = ssl.create_default_context(cafile=ssl_ca)
         elif ssl_enabled:
             if ssl_env in {"verify-ca", "verify-full"}:
-                options["connect_args"] = {"ssl_context": ssl.create_default_context()}
+                connect_args["ssl_context"] = ssl.create_default_context()
             else:
                 ctx = ssl.create_default_context()
                 ctx.check_hostname = False
                 ctx.verify_mode = ssl.CERT_NONE
-                options["connect_args"] = {"ssl_context": ctx}
+                connect_args["ssl_context"] = ctx
+        options["connect_args"] = connect_args
     return options
 
 

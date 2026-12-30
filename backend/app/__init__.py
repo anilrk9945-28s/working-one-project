@@ -84,14 +84,16 @@ def create_app(config_class=Config) -> Flask:
 
     @app.before_request
     def _auto_init_database_once():
-        if app.config.get("AUTO_INIT_DB") and not app.extensions.get("cc_db_initialized"):
-            try:
-                db.create_all()
-                ensure_schema_columns()
-                seed_catalog_data()
-                app.extensions["cc_db_initialized"] = True
-            except Exception:
-                pass
+        if not app.config.get("AUTO_INIT_DB") or app.extensions.get("cc_db_initialized"):
+            return
+        try:
+            db.create_all()
+            ensure_schema_columns()
+            seed_catalog_data()
+            app.extensions["cc_db_initialized"] = True
+        except Exception as exc:
+            db.session.rollback()
+            app.logger.warning("Database auto-init skipped on this request: %s", type(exc).__name__)
 
     @app.errorhandler(RequestEntityTooLarge)
     def handle_file_too_large(_err):

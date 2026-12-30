@@ -4,7 +4,7 @@ export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -107,9 +107,26 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const url = error.config?.url || '';
+  async (error) => {
+    const config = error.config as (AxiosRequestConfig & { _ccRetry?: boolean }) | undefined;
+    const method = (config?.method || '').toLowerCase();
+    const status = error.response?.status;
+    const isTransient =
+      error.code === 'ECONNABORTED' ||
+      error.code === 'ERR_NETWORK' ||
+      status === 502 ||
+      status === 503 ||
+      status === 504;
+
+    // Retry idempotent GET requests once when waking a sleeping serverless DB/function
+    if (config && method === 'get' && isTransient && !config._ccRetry) {
+      config._ccRetry = true;
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      return api.request(config);
+    }
+
+    if (status === 401) {
+      const url = config?.url || '';
       if (!url.includes('/auth/login') && !url.includes('/auth/register')) {
         localStorage.removeItem('cc_token');
         invalidateApiCache();
