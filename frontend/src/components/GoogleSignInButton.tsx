@@ -34,35 +34,52 @@ interface AuthConfigResponse {
 }
 
 let cachedClientId: string | null | undefined = undefined;
-let scriptLoadPromise: Promise<void> | null = null;
+let initializedClientId: string | null = null;
+let latestCredentialHandler: ((credential: string) => Promise<void>) | null = null;
+let latestErrorHandler: ((message: string) => void) | null = null;
 
 function loadGoogleScript(): Promise<void> {
   if (typeof window !== 'undefined' && window.google?.accounts?.id) {
     return Promise.resolve();
   }
-  if (scriptLoadPromise) {
-    return scriptLoadPromise;
-  }
-  scriptLoadPromise = new Promise<void>((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       'script[src="https://accounts.google.com/gsi/client"]'
     );
     if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load Google Sign-In')), {
-        once: true,
-      });
+      if (window.google?.accounts?.id) {
+        resolve();
+        return;
+      }
+      const onLoad = () => {
+        existing.removeEventListener('error', onErr);
+        resolve();
+      };
+      const onErr = () => {
+        existing.removeEventListener('load', onLoad);
+        existing.remove();
+        reject(new Error('Failed to load Google Sign-In'));
+      };
+      existing.addEventListener('load', onLoad, { once: true });
+      existing.addEventListener('error', onErr, { once: true });
+      // Safety check in case script finished just before listeners attached
+      window.setTimeout(() => {
+        if (window.google?.accounts?.id) resolve();
+      }, 250);
       return;
     }
+
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Google Sign-In'));
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Failed to load Google Sign-In'));
+    };
     document.head.appendChild(script);
   });
-  return scriptLoadPromise;
 }
 
 async function fetchGoogleClientId(): Promise<string | null> {
@@ -71,7 +88,7 @@ async function fetchGoogleClientId(): Promise<string | null> {
     cachedClientId = buildTimeId;
     return buildTimeId;
   }
-  if (cachedClientId !== undefined) {
+  if (cachedClientId !== undefined && cachedClientId !== null) {
     return cachedClientId;
   }
   try {
@@ -96,74 +113,124 @@ export default function GoogleSignInButton({
   onError,
   disabled = false,
 }: GoogleSignInButtonProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLDivElement | null>(null);
-  const onCredentialRef = useRef(onCredential);
-  const onErrorRef = useRef(onError);
-  onCredentialRef.current = onCredential;
-  onErrorRef.current = onError;
 
   const [clientId, setClientId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  const [scriptReady, setScriptReady] = useState(false);
+  const [buttonRendered, setButtonRendered] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [checking, setChecking] = useState(true);
 
+  latestCredentialHandler = onCredential;
+  latestErrorHandler = onError;
+
+  // Step 1: Fetch runtime GOOGLE_CLIENT_ID and load Google Identity Services script
   useEffect(() => {
     let active = true;
     fetchGoogleClientId()
       .then(async (id) => {
         if (!active) return;
         setClientId(id);
-        setChecking(false);
-        if (!id) return;
-        await loadGoogleScript();
-        if (!active || !window.google?.accounts?.id || !buttonRef.current) return;
-        window.google.accounts.id.initialize({
-          client_id: id,
-          callback: async (response) => {
-            if (!response?.credential) {
-              onErrorRef.current('Google did not return a sign-in token. Please try again.');
-              return;
-            }
-            try {
-              await onCredentialRef.current(response.credential);
-            } catch (err) {
-              onErrorRef.current(getErrorMessage(err, 'Google sign-in failed'));
-            }
-          },
-        });
-        buttonRef.current.innerHTML = '';
-        const targetWidth = Math.min(Math.max(buttonRef.current.parentElement?.clientWidth || 320, 240), 400);
-        window.google.accounts.id.renderButton(buttonRef.current, {
-          theme: 'filled_black',
-          size: 'large',
-          shape: 'pill',
-          text,
-          width: targetWidth,
-          logo_alignment: 'left',
-        });
-        setReady(true);
+        if (!id) {
+          setChecking(false);
+          return;
+        }
+        try {
+          await loadGoogleScript();
+          if (!active) return;
+          if (window.google?.accounts?.id) {
+            setScriptReady(true);
+            setLoadFailed(false);
+          } else {
+            setLoadFailed(true);
+          }
+        } catch {
+          if (!active) return;
+          setLoadFailed(true);
+        } finally {
+          if (active) setChecking(false);
+        }
       })
       .catch(() => {
         if (!active) return;
         setChecking(false);
-        setReady(false);
+        setLoadFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [text]);
+  }, []);
 
-  const handleFallbackClick = () => {
+  // Step 2: Render official Google Sign-In button ONLY once container is mounted AND script is ready
+  useEffect(() => {
+    if (!clientId || !scriptReady || !window.google?.accounts?.id || !buttonRef.current) {
+      return;
+    }
+    try {
+      if (initializedClientId !== clientId) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (response) => {
+            if (!response?.credential) {
+              latestErrorHandler?.('Google did not return a sign-in token. Please try again.');
+              return;
+            }
+            try {
+              await latestCredentialHandler?.(response.credential);
+            } catch (err) {
+              latestErrorHandler?.(getErrorMessage(err, 'Google sign-in failed'));
+            }
+          },
+        });
+        initializedClientId = clientId;
+      }
+
+      buttonRef.current.innerHTML = '';
+      const rawWidth = containerRef.current?.clientWidth || 320;
+      const clampedWidth = Math.min(Math.max(Math.floor(rawWidth), 220), 400);
+      window.google.accounts.id.renderButton(buttonRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        text,
+        width: clampedWidth,
+        logo_alignment: 'left',
+      });
+      setButtonRendered(true);
+    } catch {
+      setButtonRendered(false);
+      setLoadFailed(true);
+    }
+  }, [clientId, scriptReady, text]);
+
+  const handleRetryOrExplain = async () => {
     if (!clientId) {
       onError(
         'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID in Vercel Settings -> Environment Variables and redeploy.'
       );
       return;
     }
-    onError('Google Sign-In could not load. Please disable script blockers or use email login.');
+    setLoadFailed(false);
+    setChecking(true);
+    try {
+      await loadGoogleScript();
+      if (window.google?.accounts?.id) {
+        setScriptReady(true);
+      } else {
+        setLoadFailed(true);
+        onError('Google Sign-In could not load. Please disable script blockers or use email login.');
+      }
+    } catch {
+      setLoadFailed(true);
+      onError('Google Sign-In could not load. Please disable script blockers or use email login.');
+    } finally {
+      setChecking(false);
+    }
   };
 
   return (
-    <div className="w-full space-y-2">
+    <div ref={containerRef} className="w-full space-y-2">
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-white/10" />
         <span className="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-[#B0B0B0]/70 font-semibold">
@@ -172,32 +239,29 @@ export default function GoogleSignInButton({
         <div className="flex-grow border-t border-white/10" />
       </div>
 
-      {clientId ? (
-        <div
-          className={`flex justify-center min-h-[44px] ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
-        >
-          <div ref={buttonRef} className={ready ? 'flex justify-center w-full' : 'hidden'} />
-          {!ready && (
-            <button
-              type="button"
-              disabled={checking}
-              onClick={handleFallbackClick}
-              className="w-full py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 text-sm font-semibold text-[#FFFFFF] flex items-center justify-center gap-2.5 transition"
-            >
-              <GoogleGlyph />
-              <span>{checking ? 'Loading Google Sign-In...' : 'Continue with Google'}</span>
-            </button>
-          )}
-        </div>
-      ) : (
+      {/* Always keep target ref mounted and laid out so Google GIS can size & render cleanly */}
+      <div
+        ref={buttonRef}
+        className={`w-full flex justify-center ${buttonRendered ? 'min-h-[44px]' : 'h-0 overflow-hidden'} ${
+          disabled ? 'opacity-50 pointer-events-none' : ''
+        }`}
+      />
+
+      {!buttonRendered && (
         <button
           type="button"
           disabled={disabled || checking}
-          onClick={handleFallbackClick}
+          onClick={handleRetryOrExplain}
           className="w-full py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 text-sm font-semibold text-[#FFFFFF] flex items-center justify-center gap-2.5 transition disabled:opacity-50"
         >
           <GoogleGlyph />
-          <span>Continue with Google</span>
+          <span>
+            {checking
+              ? 'Loading Google Sign-In...'
+              : loadFailed
+              ? 'Retry Google Sign-In'
+              : 'Continue with Google'}
+          </span>
         </button>
       )}
     </div>
