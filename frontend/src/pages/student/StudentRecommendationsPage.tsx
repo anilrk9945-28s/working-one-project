@@ -37,16 +37,25 @@ const PRESET_TECH_SKILLS = [
 ];
 
 const PRESET_NON_TECH_SKILLS = [
+  'Choreography',
+  'Dancing',
+  'Vocal Music',
   'Public Speaking',
   'Team Coordination',
   'Event Management',
   'Leadership',
   'Creative Writing',
   'Product Strategy',
-  'Choreography',
 ];
 
 const PRESET_INTERESTS = [
+  'Dance',
+  'Dancing',
+  'Music',
+  'Singing',
+  'Photography',
+  'Sports',
+  'Cricket',
   'Coding',
   'Artificial Intelligence',
   'Machine Learning',
@@ -54,10 +63,6 @@ const PRESET_INTERESTS = [
   'Robotics',
   'Web Development',
   'Entrepreneurship',
-  'Sports',
-  'Dance',
-  'Music',
-  'Photography',
 ];
 
 const PRESET_ACTIVITIES = [
@@ -198,25 +203,16 @@ export default function StudentRecommendationsPage({
   const { showToast } = useToast();
 
   const [studentName, setStudentName] = useState(user?.full_name || '');
-  const [techSkills, setTechSkills] = useState<string[]>(['Python', 'Machine Learning']);
-  const [nonTechSkills, setNonTechSkills] = useState<string[]>(['Team Coordination']);
-  const [interests, setInterests] = useState<string[]>([
-    'Artificial Intelligence',
-    'Coding',
-    'Data Science',
-  ]);
-  const [hobbies, setHobbies] = useState<string[]>(['Hackathons']);
+  const [techSkills, setTechSkills] = useState<string[]>([]);
+  const [nonTechSkills, setNonTechSkills] = useState<string[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [hobbies, setHobbies] = useState<string[]>([]);
   const [department, setDepartment] = useState('CSE');
   const [academicYear, setAcademicYear] = useState('2nd Year');
   const [experienceLevel, setExperienceLevel] = useState('Beginner');
-  const [careerGoals, setCareerGoals] = useState(
-    'Build AI & software projects and compete in hackathons'
-  );
-  const [preferredActivities, setPreferredActivities] = useState<string[]>([
-    'Weekly Code Jams',
-    'ML Model Workshops',
-  ]);
-  const [weeklyHours, setWeeklyHours] = useState(5);
+  const [careerGoals, setCareerGoals] = useState('');
+  const [preferredActivities, setPreferredActivities] = useState<string[]>([]);
+  const [weeklyHours, setWeeklyHours] = useState(4);
 
   const [recs, setRecs] = useState<RecommendationItem[]>([]);
   const [history, setHistory] = useState<RecommendationHistoryItem[]>([]);
@@ -416,14 +412,30 @@ export default function StudentRecommendationsPage({
               your best-fit clubs.
             </p>
           </div>
-          <button
-            type="submit"
-            disabled={matching}
-            className="px-5 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
-          >
-            {matching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            <span>{matching ? 'Calculating Matches...' : 'Find Matching Clubs'}</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setTechSkills([]);
+                setNonTechSkills([]);
+                setInterests([]);
+                setHobbies([]);
+                setPreferredActivities([]);
+                setCareerGoals('');
+              }}
+              className="px-3.5 py-2.5 rounded-xl btn-dark text-xs font-semibold"
+            >
+              Clear All
+            </button>
+            <button
+              type="submit"
+              disabled={matching}
+              className="px-5 py-2.5 rounded-xl btn-cerulean text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {matching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              <span>{matching ? 'Calculating Matches...' : 'Find Matching Clubs'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

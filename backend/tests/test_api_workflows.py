@@ -1315,3 +1315,89 @@ def test_google_login_login_email_and_default_coordinator_fallback(app, client, 
     finally:
         app.config["GOOGLE_CLIENT_ID"] = orig_gid
         app.config["DEFAULT_COORDINATOR_EMAIL"] = orig_default_coord
+
+
+def test_ai_match_natural_interests_dancing_music_sports_and_unrelated_low_scores(app, client):
+    from app.cli import seed_catalog_data
+
+    with app.app_context():
+        seed_catalog_data()
+
+    # Pure interest in "dancing" (no formal skills entered yet) -> Dance club should be #1 with >= 85% match
+    # and unrelated clubs (Coding / Robotics / AI) should be low (<= 25%)!
+    dance_res = client.post(
+        "/api/recommendations/match",
+        json={
+            "technical_skills": [],
+            "non_technical_skills": [],
+            "interests": ["dancing"],
+            "hobbies": [],
+            "preferred_activities": [],
+            "weekly_availability_hours": 5,
+            "save_history": False,
+        },
+    )
+    assert dance_res.status_code == 200
+    dance_recs = dance_res.get_json()["recommendations"]
+    top = dance_recs[0]
+    assert top["club"]["category"] == "Dance", f"Expected Dance #1, got {top['club']['name']} ({top['match_percentage']}%)"
+    assert top["match_percentage"] >= 85, f"Expected >= 85% for dancing interest, got {top['match_percentage']}%"
+    coding_rec = next(r for r in dance_recs if r["club"]["category"] == "Coding")
+    assert coding_rec["match_percentage"] <= 25, f"Expected unrelated Coding <= 25%, got {coding_rec['match_percentage']}%"
+
+    # Adding "Dancing" skill too pushes Dance club to >= 95%
+    dance_skill_res = client.post(
+        "/api/recommendations/match",
+        json={
+            "technical_skills": [],
+            "non_technical_skills": ["Dancing", "Team Coordination"],
+            "interests": ["dancing"],
+            "weekly_availability_hours": 5,
+            "save_history": False,
+        },
+    )
+    ds_top = dance_skill_res.get_json()["recommendations"][0]
+    assert ds_top["club"]["category"] == "Dance"
+    assert ds_top["match_percentage"] >= 95
+
+    # Pure interest in "singing" -> Music club #1 with >= 85% and Coding <= 25%
+    music_res = client.post(
+        "/api/recommendations/match",
+        json={
+            "technical_skills": [],
+            "interests": ["singing"],
+            "weekly_availability_hours": 4,
+            "save_history": False,
+        },
+    )
+    m_recs = music_res.get_json()["recommendations"]
+    assert m_recs[0]["club"]["category"] == "Music"
+    assert m_recs[0]["match_percentage"] >= 85
+    assert next(r for r in m_recs if r["club"]["category"] == "Coding")["match_percentage"] <= 25
+
+    # Pure interest in "cricket" -> Sports club #1 with >= 85% and Dance <= 25%
+    sports_res = client.post(
+        "/api/recommendations/match",
+        json={
+            "technical_skills": [],
+            "interests": ["cricket"],
+            "weekly_availability_hours": 5,
+            "save_history": False,
+        },
+    )
+    sp_recs = sports_res.get_json()["recommendations"]
+    assert sp_recs[0]["club"]["category"] == "Sports"
+    assert sp_recs[0]["match_percentage"] >= 85
+    assert next(r for r in sp_recs if r["club"]["category"] == "Dance")["match_percentage"] <= 25
+
+    # Unknown nonsense skill/interest should score low (no hallucinated boost)
+    noise_res = client.post(
+        "/api/recommendations/match",
+        json={
+            "technical_skills": ["xyznonsense99"],
+            "interests": ["qwertyunknown"],
+            "weekly_availability_hours": 4,
+            "save_history": False,
+        },
+    )
+    assert max(r["match_percentage"] for r in noise_res.get_json()["recommendations"]) <= 25

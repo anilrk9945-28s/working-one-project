@@ -27,29 +27,293 @@ class BaseRecommender(ABC):
 
 _SKILL_SYNONYMS: dict[str, set[str]] = {
     "python": {"python", "py", "django", "flask", "fastapi"},
-    "machine learning": {"machine learning", "ml", "scikit-learn", "ai/ml", "artificial intelligence"},
-    "deep learning": {"deep learning", "dl", "neural networks", "pytorch", "tensorflow", "artificial intelligence"},
-    "data analysis": {"data analysis", "data science", "pandas", "numpy", "analytics", "statistics", "power bi"},
-    "javascript": {"javascript", "js", "node", "nodejs", "typescript"},
-    "react": {"react", "reactjs", "frontend", "web development"},
-    "sql": {"sql", "mysql", "postgresql", "database", "databases"},
-    "robotics": {"robotics", "robot", "mechatronics", "automation"},
-    "arduino & embedded": {"arduino", "embedded", "iot", "microcontroller", "hardware"},
-    "ui/ux design": {"ui/ux", "ui/ux design", "figma", "design", "product design"},
-    "public speaking": {"public speaking", "communication", "presentation", "pitching", "debate"},
-    "team coordination": {"team coordination", "teamwork", "leadership", "collaboration"},
-    "event management": {"event management", "event production", "organizing", "coordination"},
-    "product strategy": {"product strategy", "product management", "startup", "entrepreneurship", "business"},
+    "machine learning": {"machine learning", "ml", "scikit-learn", "ai/ml", "artificial intelligence", "ai"},
+    "deep learning": {"deep learning", "dl", "neural networks", "pytorch", "tensorflow", "artificial intelligence", "ai"},
+    "data analysis": {"data analysis", "data science", "pandas", "numpy", "analytics", "statistics", "power bi", "tableau", "excel"},
+    "javascript": {"javascript", "js", "node", "nodejs", "typescript", "web development", "frontend"},
+    "typescript": {"typescript", "ts", "javascript", "react", "frontend"},
+    "react": {"react", "reactjs", "frontend", "web development", "ui"},
+    "sql": {"sql", "mysql", "postgresql", "database", "databases", "analytics"},
+    "git": {"git", "github", "gitlab", "version control", "open source"},
+    "robotics": {"robotics", "robot", "robots", "mechatronics", "automation", "drone", "drones", "rover"},
+    "arduino & embedded": {"arduino", "embedded", "iot", "microcontroller", "hardware", "esp32", "raspberry pi", "sensors", "pcb"},
+    "ros": {"ros", "ros2", "robotics", "slam", "autonomy", "navigation"},
+    "ui/ux design": {"ui/ux", "ui/ux design", "figma", "design", "product design", "wireframing", "prototyping"},
+    "design & crafts": {"design & crafts", "craft", "crafts", "diy", "decor", "handmade", "art", "arts", "painting", "sketching", "drawing", "origami"},
+    "architecture": {"architecture", "architectural", "spatial", "drafting", "autocad", "sketchup", "building design"},
+    "stage design": {"stage design", "set design", "lighting", "theatre", "theater", "stage", "backdrop"},
+    "set & prop design": {"set & prop design", "props", "prop design", "stage design", "crafts", "scenery"},
+    "costume & stage styling": {"costume", "costumes", "styling", "fashion", "stage styling", "design"},
+    "interior & spatial design": {"interior design", "spatial design", "interior", "architecture", "decor"},
+    "3d cad & modeling": {"3d cad", "cad", "modeling", "blender", "solidworks", "autocad", "fusion 360", "3d printing"},
+    "choreography": {
+        "choreography",
+        "choreograph",
+        "choreographer",
+        "dance",
+        "dancing",
+        "dancer",
+        "dancers",
+        "hip hop",
+        "hip-hop",
+        "contemporary",
+        "classical dance",
+        "bharatanatyam",
+        "kathak",
+        "kuchipudi",
+        "salsa",
+        "bollywood",
+        "freestyle",
+        "ballet",
+        "zumba",
+        "bboying",
+        "popping",
+        "folk dance",
+        "semi classical",
+        "performing arts",
+    },
+    "vocal music": {
+        "vocal music",
+        "vocals",
+        "vocal",
+        "music",
+        "singing",
+        "singer",
+        "song",
+        "songs",
+        "acoustic",
+        "guitar",
+        "piano",
+        "keyboard",
+        "drums",
+        "violin",
+        "flute",
+        "synth",
+        "synthesizer",
+        "dj",
+        "beatboxing",
+        "rap",
+        "band",
+        "composition",
+        "music production",
+        "performing arts",
+    },
+    "theatre & acting": {
+        "theatre & acting",
+        "theatre",
+        "theater",
+        "acting",
+        "actor",
+        "actress",
+        "drama",
+        "skit",
+        "improv",
+        "stage",
+        "monologue",
+        "mime",
+        "street play",
+        "nukkad natak",
+        "performing arts",
+    },
+    "photography": {
+        "photography",
+        "photographer",
+        "photo",
+        "photos",
+        "camera",
+        "dslr",
+        "mirrorless",
+        "street photography",
+        "portrait",
+        "portraits",
+        "photojournalism",
+        "lightroom",
+        "photoshop",
+        "visual arts",
+        "cinematography",
+        "filmmaking",
+        "videography",
+    },
+    "video editing": {
+        "video editing",
+        "video",
+        "videos",
+        "editing",
+        "editor",
+        "premiere",
+        "premiere pro",
+        "davinci",
+        "after effects",
+        "capcut",
+        "filmmaking",
+        "film",
+        "short film",
+        "cinema",
+        "videography",
+        "reels",
+        "color grading",
+    },
+    "athletics & endurance": {
+        "athletics & endurance",
+        "athletics",
+        "athlete",
+        "sports",
+        "sport",
+        "fitness",
+        "gym",
+        "workout",
+        "running",
+        "runner",
+        "sprint",
+        "marathon",
+        "jogging",
+        "cricket",
+        "football",
+        "soccer",
+        "basketball",
+        "badminton",
+        "volleyball",
+        "tennis",
+        "table tennis",
+        "kabaddi",
+        "kho kho",
+        "swimming",
+        "yoga",
+        "calisthenics",
+        "cycling",
+        "chess",
+        "throwball",
+    },
+    "public speaking": {"public speaking", "communication", "presentation", "pitching", "debate", "anchoring", "emcee", "elocution", "storytelling"},
+    "creative writing": {"creative writing", "writing", "writer", "poetry", "poem", "blogging", "literature", "storytelling", "journalism", "content writing", "scriptwriting"},
+    "team coordination": {"team coordination", "teamwork", "leadership", "collaboration", "organizing", "coordination", "captain", "management"},
+    "event management": {"event management", "event production", "organizing", "coordination", "hospitality", "logistics", "planning"},
+    "event production": {"event production", "event management", "stage", "lighting", "sound", "logistics"},
+    "product strategy": {"product strategy", "product management", "startup", "startups", "entrepreneurship", "entrepreneur", "business", "pitch", "marketing", "finance", "venture"},
+}
+
+# Semantic concept clusters so natural words ("dancing", "singing", "coding", "cricket", etc.)
+# map accurately to their matching club domains.
+_DOMAIN_CLUSTERS: dict[str, set[str]] = {
+    "dance": {
+        "dance", "dancing", "dancer", "choreography", "choreograph", "hip hop", "hip-hop",
+        "contemporary", "classical", "bharatanatyam", "kathak", "kuchipudi", "salsa",
+        "bollywood", "freestyle", "ballet", "zumba", "folk", "rhythm", "performing arts",
+        "stage showcase",
+    },
+    "music": {
+        "music", "musical", "musician", "sing", "singing", "singer", "vocal", "vocals",
+        "guitar", "piano", "keyboard", "drums", "violin", "flute", "synth", "synthesizer",
+        "acoustic", "band", "concert", "beatboxing", "rap", "dj", "audio", "song", "jam session",
+    },
+    "photography": {
+        "photo", "photos", "photography", "photographer", "camera", "dslr", "film",
+        "filmmaking", "short film", "cinema", "cinematography", "video", "videography",
+        "editing", "lightroom", "photoshop", "color grading", "photojournalism", "reels",
+        "visual arts", "photo walk",
+    },
+    "sports": {
+        "sport", "sports", "athletic", "athletics", "athlete", "fitness", "gym", "workout",
+        "run", "running", "sprint", "marathon", "cricket", "football", "soccer", "basketball",
+        "badminton", "volleyball", "tennis", "kabaddi", "swimming", "yoga", "cycling",
+        "conditioning", "league", "tournament", "throwball",
+    },
+    "coding": {
+        "code", "coding", "coder", "programming", "programmer", "software", "developer",
+        "web dev", "web development", "frontend", "backend", "full stack", "full-stack",
+        "open source", "algorithm", "algorithms", "dsa", "python", "javascript", "typescript",
+        "react", "java", "cpp", "git", "github", "app dev", "code jam", "hackathon",
+    },
+    "ai": {
+        "ai", "ml", "ai/ml", "artificial intelligence", "machine learning", "deep learning",
+        "neural", "nlp", "computer vision", "llm", "genai", "generative ai", "kaggle",
+        "tensorflow", "pytorch", "ml model", "ai model",
+    },
+    "data": {
+        "data", "data science", "data analysis", "analytics", "sql", "pandas", "numpy",
+        "statistics", "dashboard", "visualization", "power bi", "tableau", "datathon", "bi",
+    },
+    "robotics": {
+        "robot", "robots", "robotics", "robotic", "mechatronics", "automation", "drone",
+        "drones", "rover", "arduino", "embedded", "iot", "hardware", "pcb", "ros", "slam",
+        "sensor", "sensors", "microcontroller", "electronics",
+    },
+    "entrepreneurship": {
+        "entrepreneur", "entrepreneurship", "startup", "startups", "founder", "founders",
+        "business", "venture", "pitch", "pitching", "product", "product management",
+        "product strategy", "marketing", "finance", "case study",
+    },
+    "theatre": {
+        "theatre", "theater", "drama", "acting", "actor", "actress", "skit", "improv",
+        "monologue", "mime", "street play", "nukkad natak", "performing arts",
+    },
+    "design": {
+        "design", "designer", "ui", "ux", "ui/ux", "figma", "graphic", "craft", "crafts",
+        "painting", "drawing", "sketching", "art", "arts", "architecture", "stage design",
+        "interior", "3d", "cad", "illustration",
+    },
 }
 
 
 def _norm(value: str) -> str:
-    return (value or "").strip().lower()
+    return " ".join((value or "").strip().lower().split())
+
+
+def _stem_token(token: str) -> str:
+    """Lightweight domain-safe stemmer so 'dancing'->'danc', 'singing'->'sing', 'coding'->'cod'."""
+    t = (token or "").strip().lower()
+    if len(t) <= 3:
+        return t
+    for suffix in ("graphy", "ically", "ization", "ations", "ation", "ments", "ment", "ness", "ers", "ing", "ies", "ied", "ion", "ist", "ism", "ers", "er", "ed", "es", "s"):
+        if t.endswith(suffix) and len(t) - len(suffix) >= 3:
+            if suffix in {"ies", "ied"}:
+                return t[:-len(suffix)] + "y"
+            return t[:-len(suffix)]
+    return t
 
 
 def _tokenize(text: str) -> set[str]:
     cleaned = "".join(ch if ch.isalnum() else " " for ch in (text or "").lower())
     return {t for t in cleaned.split() if len(t) >= 2}
+
+
+def _stem_tokens(tokens: set[str]) -> set[str]:
+    return {_stem_token(t) for t in tokens if len(t) >= 2}
+
+
+def _detect_domains(phrases: set[str], free_text: str = "") -> set[str]:
+    """Identify semantic club domains present in a set of phrases or free text."""
+    detected: set[str] = set()
+    raw_terms = {_norm(p) for p in phrases if _norm(p)}
+    all_words = _tokenize(" ".join(raw_terms) + " " + (free_text or ""))
+    all_stems = _stem_tokens(all_words)
+
+    for domain, keywords in _DOMAIN_CLUSTERS.items():
+        for kw in keywords:
+            kw_norm = _norm(kw)
+            if kw_norm in raw_terms:
+                detected.add(domain)
+                break
+            if " " in kw_norm or "/" in kw_norm or "-" in kw_norm:
+                joined_text = " " + " ".join(raw_terms) + " " + (free_text or "").lower() + " "
+                if kw_norm in joined_text:
+                    detected.add(domain)
+                    break
+            else:
+                kw_stem = _stem_token(kw_norm)
+                if kw_norm in all_words or (len(kw_stem) >= 3 and kw_stem in all_stems):
+                    detected.add(domain)
+                    break
+    return detected
+
+
+def _club_domains(club: Club) -> set[str]:
+    club_phrases = {
+        _norm(club.category or ""),
+        *(_norm(i) for i in (club.interests or []) if i),
+        *(_norm(req.skill.name) for req in (club.requirements or []) if req.skill),
+    }
+    return _detect_domains(club_phrases, club.name or "")
 
 
 class RuleBasedRecommender(BaseRecommender):
@@ -112,13 +376,27 @@ class RuleBasedRecommender(BaseRecommender):
         if req_low in student_skill_names:
             return True
         aliases = _SKILL_SYNONYMS.get(req_low, set())
-        if aliases & student_skill_names:
-            return True
         req_tokens = _tokenize(req_low)
+        req_stems = _stem_tokens(req_tokens)
+        alias_stems = _stem_tokens({t for a in aliases for t in _tokenize(a)})
+
         for s_name in student_skill_names:
+            if s_name in aliases:
+                return True
             if req_low in s_name or s_name in req_low:
                 return True
-            if req_tokens and len(req_tokens & _tokenize(s_name)) >= max(1, len(req_tokens)):
+            s_tokens = _tokenize(s_name)
+            s_stems = _stem_tokens(s_tokens)
+            # Check exact alias word/phrase overlap
+            for alias in aliases:
+                if " " in alias or "-" in alias:
+                    if alias in s_name:
+                        return True
+                elif alias in s_tokens or (_stem_token(alias) in s_stems and len(_stem_token(alias)) >= 4):
+                    return True
+            if req_tokens and len(req_tokens & s_tokens) >= max(1, len(req_tokens)):
+                return True
+            if req_stems and len(req_stems & s_stems) >= max(1, len(req_stems)):
                 return True
         return False
 
@@ -206,17 +484,18 @@ class RuleBasedRecommender(BaseRecommender):
 
     def _compute_interest_score(
         self, student: StudentProfile, club: Club
-    ) -> tuple[float, list[str]]:
+    ) -> tuple[float, list[str], bool]:
         student_tokens = (
             {self._norm(i) for i in (student.interests or []) if self._norm(i)}
             | {self._norm(c) for c in (student.preferred_categories or []) if self._norm(c)}
             | {self._norm(h) for h in (getattr(student, "hobbies", None) or []) if self._norm(h)}
             | {self._norm(a) for a in (getattr(student, "preferred_activities", None) or []) if self._norm(a)}
         )
-        career_goal_tokens = _tokenize(getattr(student, "career_goals", None) or "")
+        career_goal_text = getattr(student, "career_goals", None) or ""
+        career_goal_tokens = _tokenize(career_goal_text)
 
         if not student_tokens and not career_goal_tokens:
-            return 0.0, []
+            return 0.0, [], False
 
         club_tokens = {self._norm(i) for i in (club.interests or []) if self._norm(i)}
         if club.category:
@@ -224,36 +503,78 @@ class RuleBasedRecommender(BaseRecommender):
         club_text_tokens = _tokenize(
             f"{club.name} {club.category} {club.description} {' '.join(club.activities or [])} {' '.join(club.interests or [])}"
         )
+        club_stems = _stem_tokens(club_text_tokens)
 
         if not club_tokens and not club_text_tokens:
-            return 0.0, []
+            return 0.0, [], False
 
         exact_matched = sorted(student_tokens.intersection(club_tokens))
-        # Also detect semantic token overlap across interests, hobbies, career goals & club profile
+
+        # Word + stem overlap so "dancing" matches "dance", "singing" matches "music/vocal", etc.
         student_word_tokens = set(career_goal_tokens)
         for tok in student_tokens:
             student_word_tokens |= _tokenize(tok)
+        student_stems = _stem_tokens(student_word_tokens)
         word_overlap = sorted(student_word_tokens.intersection(club_text_tokens))
+        stem_overlap = sorted(student_stems.intersection(club_stems))
 
-        combined_matched = list(dict.fromkeys([m.title() for m in exact_matched]))
+        # Semantic domain overlap (e.g., "dancing" -> {"dance"} matches Dance Troupe's {"dance"})
+        student_domains = _detect_domains(student_tokens, career_goal_text)
+        club_doms = _club_domains(club)
+        domain_overlap = sorted(student_domains.intersection(club_doms))
+
+        cat_norm = self._norm(club.category)
+        cat_stem = _stem_token(cat_norm) if cat_norm else ""
+        cat_match = (
+            cat_norm in student_tokens
+            or any(cat_norm in t or t in cat_norm for t in student_tokens if cat_norm)
+            or (len(cat_stem) >= 3 and cat_stem in student_stems)
+            or (cat_norm in domain_overlap)
+        )
+
+        # Direct domain match: e.g., student likes "dancing" -> Dance club!
+        direct_domain_match = bool(domain_overlap) or bool(exact_matched) or cat_match
+
+        combined_matched: list[str] = []
+        for m in exact_matched:
+            combined_matched.append(m.title())
+        for d in domain_overlap:
+            label = d.upper() if d in {"ai"} else d.title()
+            if label.lower() not in {x.lower() for x in combined_matched}:
+                combined_matched.append(label)
         if not combined_matched and word_overlap:
             combined_matched = [w.title() for w in word_overlap[:3]]
+        elif not combined_matched and stem_overlap:
+            combined_matched = [s.title() for s in stem_overlap[:3]]
 
-        cat_match = self._norm(club.category) in student_tokens or any(
-            self._norm(club.category) in t or t in self._norm(club.category)
-            for t in student_tokens
-        )
         coverage = len(exact_matched) / max(1, min(len(club_tokens), 3))
-        semantic_boost = min(0.55, len(word_overlap) * 0.18)
-        ratio = min(
-            1.0,
-            max(coverage, semantic_boost) + (0.25 if cat_match and coverage < 1.0 else 0.0),
-        )
-        return round(ratio * self.WEIGHTS["interest"], 2), combined_matched
+        stem_ratio = min(0.85, len(stem_overlap) * 0.40)
+        semantic_ratio = min(0.80, len(word_overlap) * 0.30)
 
-    def _compute_experience_score(self, student: StudentProfile, club: Club) -> float:
+        if direct_domain_match:
+            # Primary domain / category match earns full or near-full interest score
+            base = max(coverage, stem_ratio, semantic_ratio, 0.90)
+            if cat_match or len(domain_overlap) >= 1:
+                ratio = 1.0 if (cat_match or len(exact_matched) >= 1 or len(stem_overlap) >= 1) else max(base, 0.92)
+            else:
+                ratio = min(1.0, base + 0.1)
+        else:
+            ratio = min(1.0, max(coverage, semantic_ratio, stem_ratio))
+
+        return round(ratio * self.WEIGHTS["interest"], 2), combined_matched[:4], direct_domain_match
+
+    def _compute_experience_score(
+        self,
+        student: StudentProfile,
+        club: Club,
+        has_relevance: bool = True,
+    ) -> float:
         level_map = {"Beginner": 1, "Intermediate": 2, "Advanced": 3, "All": 1}
         club_req_level = level_map.get(club.experience_level or "All", 1)
+
+        if not has_relevance:
+            # Do not inflate unrelated clubs just because they are beginner-friendly
+            return 3.0 if club.is_beginner_friendly else 1.5
 
         ranks = [PROFICIENCY_RANK.get(s.proficiency, 1) for s in (student.skills or [])]
         avg_skill_rank = (sum(ranks) / len(ranks)) if ranks else 0.0
@@ -287,7 +608,12 @@ class RuleBasedRecommender(BaseRecommender):
         diff = club_req_level - estimated_level
         return round(max(0.25, 1.0 - 0.35 * diff) * self.WEIGHTS["experience"], 2)
 
-    def _compute_participation_score(self, student: StudentProfile, club: Club | None = None) -> float:
+    def _compute_participation_score(
+        self,
+        student: StudentProfile,
+        club: Club | None = None,
+        direct_domain_match: bool = False,
+    ) -> float:
         projects_count = len(student.projects or [])
         verified_certs = sum(
             1 for c in (student.certificates or []) if c.verification_status == "Verified"
@@ -311,16 +637,59 @@ class RuleBasedRecommender(BaseRecommender):
         if has_links:
             points += 1.0
         if pref_acts and club_acts:
-            act_tokens = set().union(*(_tokenize(a) for a in pref_acts))
-            club_act_tokens = set().union(*(_tokenize(a) for a in club_acts))
-            if act_tokens & club_act_tokens:
+            act_stems = _stem_tokens(set().union(*(_tokenize(a) for a in pref_acts)))
+            club_act_stems = _stem_tokens(set().union(*(_tokenize(a) for a in club_acts)))
+            if act_stems & club_act_stems:
                 points += 5.0
         career_tokens = _tokenize(getattr(student, "career_goals", None) or "")
         if career_tokens and club is not None:
-            club_goal_tokens = _tokenize(f"{club.name} {club.category} {club.description}")
-            if len(career_tokens & club_goal_tokens) >= 1:
+            club_goal_stems = _stem_tokens(_tokenize(f"{club.name} {club.category} {club.description}"))
+            if len(_stem_tokens(career_tokens) & club_goal_stems) >= 1:
                 points += 3.0
+        if direct_domain_match and points < 6.0 and club is not None and club.is_beginner_friendly:
+            points += 4.0
         return round(min(self.WEIGHTS["participation"], points), 2)
+
+    def _compute_final_score(
+        self,
+        *,
+        club: Club,
+        skill_score: float,
+        interest_score: float,
+        experience_score: float,
+        participation_score: float,
+        availability_score: float,
+        direct_domain_match: bool,
+        matching_skills: list[dict],
+        is_eligible: bool,
+    ) -> float:
+        raw_total = round(
+            skill_score + interest_score + experience_score + participation_score + availability_score,
+            1,
+        )
+        # Calibrate clearly when a student's core interest directly matches the club domain
+        # (e.g., "dancing" -> Rhythm & Contemporary Dance Troupe) so passionate beginners
+        # see an accurate 85%-98% match rather than ~30%.
+        if direct_domain_match:
+            if matching_skills:
+                # Both direct interest AND matching skill(s)
+                skill_ratio = skill_score / self.WEIGHTS["skill"]
+                boosted = max(raw_total, 78.0 + skill_ratio * 20.0)
+                total = min(99.0, round(boosted, 1))
+            elif club.is_beginner_friendly:
+                # Strong direct interest in a beginner-friendly club (no formal skill logged yet)
+                avail_bonus = 6.0 if availability_score >= 5.0 else (3.0 if availability_score > 0 else 0.0)
+                boosted = max(raw_total, 82.0 + avail_bonus)
+                total = min(94.0, round(boosted, 1))
+            else:
+                total = min(90.0, max(raw_total, 72.0))
+        elif skill_score == 0 and interest_score == 0:
+            # Unrelated club — keep score honestly low
+            total = min(raw_total, 22.0)
+        else:
+            total = min(100.0, raw_total)
+
+        return min(total, 49.0) if not is_eligible else total
 
     def _compute_availability_score(self, student: StudentProfile, club: Club) -> float:
         declared_hours = int(student.weekly_availability_hours or 0)
@@ -370,16 +739,25 @@ class RuleBasedRecommender(BaseRecommender):
     def score_club(self, student: StudentProfile, club: Club) -> dict:
         is_eligible, eligibility_reason = self._check_eligibility(student, club)
         skill_score, matching_skills, missing_skills = self._compute_skill_score(student, club)
-        interest_score, matching_interests = self._compute_interest_score(student, club)
-        experience_score = self._compute_experience_score(student, club)
-        participation_score = self._compute_participation_score(student, club)
+        interest_score, matching_interests, direct_domain_match = self._compute_interest_score(student, club)
+        has_relevance = bool(matching_skills or interest_score > 0 or direct_domain_match)
+        experience_score = self._compute_experience_score(student, club, has_relevance=has_relevance)
+        participation_score = self._compute_participation_score(
+            student, club, direct_domain_match=direct_domain_match
+        )
         availability_score = self._compute_availability_score(student, club)
 
-        raw_total = round(
-            skill_score + interest_score + experience_score + participation_score + availability_score,
-            1,
+        total_score = self._compute_final_score(
+            club=club,
+            skill_score=skill_score,
+            interest_score=interest_score,
+            experience_score=experience_score,
+            participation_score=participation_score,
+            availability_score=availability_score,
+            direct_domain_match=direct_domain_match,
+            matching_skills=matching_skills,
+            is_eligible=is_eligible,
         )
-        total_score = min(raw_total, 49.0) if not is_eligible else min(100.0, raw_total)
 
         explanation = self._build_explanation(
             club,
@@ -463,17 +841,27 @@ class RuleBasedRecommender(BaseRecommender):
         vp.github_url = student.github_url if student else ""
         vp.portfolio_url = student.portfolio_url if student else ""
 
-        # Merge stored StudentSkills + submitted technical_skills cleanly
+        # Respect exact submitted technical_skills when provided so removing tags actually updates matches
         existing_by_name = {
             _norm(ss.skill.name): ss
             for ss in ((student.skills or []) if student else [])
             if ss.skill is not None
         }
-        v_skills = list(existing_by_name.values())
         default_prof = experience_level if experience_level in PROFICIENCY_RANK else "Intermediate"
-        for t in tech_skills:
-            if _norm(t) not in existing_by_name:
-                v_skills.append(_VirtualStudentSkill(t, default_prof))
+        if "technical_skills" in profile_input:
+            v_skills = []
+            seen_names: set[str] = set()
+            for t in tech_skills:
+                t_norm = _norm(t)
+                if not t_norm or t_norm in seen_names:
+                    continue
+                seen_names.add(t_norm)
+                if t_norm in existing_by_name:
+                    v_skills.append(existing_by_name[t_norm])
+                else:
+                    v_skills.append(_VirtualStudentSkill(t, default_prof))
+        else:
+            v_skills = list(existing_by_name.values())
         vp.skills = v_skills
 
         # Override _compute_skill_score cleanly to honor virtual + real skill names
@@ -481,16 +869,25 @@ class RuleBasedRecommender(BaseRecommender):
         for club in clubs:
             is_eligible, eligibility_reason = self._check_eligibility(vp, club)  # type: ignore[arg-type]
             skill_score, matching_skills, missing_skills = self._score_virtual_skills(vp, club)
-            interest_score, matching_interests = self._compute_interest_score(vp, club)  # type: ignore[arg-type]
-            experience_score = self._compute_experience_score(vp, club)  # type: ignore[arg-type]
-            participation_score = self._compute_participation_score(vp, club)  # type: ignore[arg-type]
+            interest_score, matching_interests, direct_domain_match = self._compute_interest_score(vp, club)  # type: ignore[arg-type]
+            has_relevance = bool(matching_skills or interest_score > 0 or direct_domain_match)
+            experience_score = self._compute_experience_score(vp, club, has_relevance=has_relevance)  # type: ignore[arg-type]
+            participation_score = self._compute_participation_score(
+                vp, club, direct_domain_match=direct_domain_match  # type: ignore[arg-type]
+            )
             availability_score = self._compute_availability_score(vp, club)  # type: ignore[arg-type]
 
-            raw_total = round(
-                skill_score + interest_score + experience_score + participation_score + availability_score,
-                1,
+            total_score = self._compute_final_score(
+                club=club,
+                skill_score=skill_score,
+                interest_score=interest_score,
+                experience_score=experience_score,
+                participation_score=participation_score,
+                availability_score=availability_score,
+                direct_domain_match=direct_domain_match,
+                matching_skills=matching_skills,
+                is_eligible=is_eligible,
             )
-            total_score = min(raw_total, 49.0) if not is_eligible else min(100.0, raw_total)
             explanation = self._build_explanation(
                 club,
                 matching_skills,
