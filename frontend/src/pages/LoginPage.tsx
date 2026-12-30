@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, LogIn } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { getHomeRouteForRole } from '../components/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
 import api, { getErrorMessage } from '../services/api';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -149,6 +150,22 @@ export default function LoginPage() {
                 <LogIn className="w-4 h-4" />
                 <span>{loading ? 'Signing in...' : 'Sign In'}</span>
               </button>
+
+              <GoogleSignInButton
+                text="signin_with"
+                disabled={loading}
+                onError={(msg) => setError(msg)}
+                onCredential={async (credential) => {
+                  setError(null);
+                  setLoading(true);
+                  try {
+                    const { user } = await loginWithGoogle(credential);
+                    navigate(getHomeRouteForRole(user.role), { replace: true });
+                  } finally {
+                    setLoading(false);
+                  }
+                }}
+              />
             </form>
           ) : (
             <div className="space-y-5">

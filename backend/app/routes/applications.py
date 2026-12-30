@@ -12,8 +12,12 @@ from app.models import (
 from app.services.achievement_service import sync_student_achievements
 from app.services.audit_service import log_audit
 from app.services.club_leader_service import get_club_leader_email
-from app.services.email_service import resolve_coordinator_email, send_email
-from app.services.notification_service import create_notification
+from app.services.email_service import (
+    resolve_coordinator_email,
+    send_and_log_opportunity_email,
+    send_email,
+)
+from app.services.notification_service import create_notification, notify_admins
 from app.utils.validators import validate_url
 
 applications_bp = Blueprint("applications", __name__)
@@ -100,6 +104,14 @@ def submit_application():
                 related_entity_type="application",
                 related_entity_id=application.id,
             )
+        else:
+            notify_admins(
+                title=f"New Club Application: {club.name}",
+                message=f"{user.full_name} applied for '{position.title}' at {club.name}.",
+                notif_type="new_application",
+                related_entity_type="application",
+                related_entity_id=application.id,
+            )
 
         db.session.commit()
     except Exception:
@@ -107,9 +119,10 @@ def submit_application():
         return jsonify({"error": "Could not submit application"}), 500
 
     leader_email = get_club_leader_email(club)
-    routing_note = "Club coordinator"
+    routing_group = "club_database"
+    routing_note = f"Routed to club coordinator ({leader_email})" if leader_email else "Club coordinator"
     if not leader_email:
-        resolved_email, _grp, routing_note = resolve_coordinator_email(
+        resolved_email, routing_group, routing_note = resolve_coordinator_email(
             category=club.category,
             title=club.name,
             skills=application.relevant_skills or [],
@@ -118,13 +131,17 @@ def submit_application():
         leader_email = resolved_email
 
     leader_email_sent = False
-    leader_email_status = routing_note if not leader_email else "No club leader email set for this club"
+    leader_email_status = routing_note
     if leader_email:
         skills_text = ", ".join(application.relevant_skills or []) or "Not specified"
-        leader_email_sent, leader_email_status = send_email(
-            leader_email,
-            f"New Club Application: {user.full_name} for {position.title} ({club.name})",
-            (
+        leader_email_sent, leader_email_status = send_and_log_opportunity_email(
+            opp_app_id=None,
+            to_email=leader_email,
+            recipient_role="coordinator",
+            category=club.category,
+            routing_group=routing_group,
+            subject=f"New Club Application: {user.full_name} for {position.title} ({club.name})",
+            body_text=(
                 f"Hello {club.leader_name or 'Club Coordinator'},\n\n"
                 f"A student applied for '{position.title}' in {club.name} on Club Connect:\n\n"
                 f"Student Name: {user.full_name}\n"
@@ -139,24 +156,32 @@ def submit_application():
             reply_to=user.email,
         )
 
-    student_email_sent, _ = send_email(
-        user.email,
-        f"Application Confirmed: {position.title} at {club.name} — Club Connect",
-        (
+    student_email_sent, student_email_status = send_and_log_opportunity_email(
+        opp_app_id=None,
+        to_email=user.email,
+        recipient_role="student",
+        category=club.category,
+        routing_group="student_confirmation",
+        subject=f"Application Confirmed: {position.title} at {club.name} — Club Connect",
+        body_text=(
             f"Hello {user.full_name},\n\n"
             f"Your application for '{position.title}' at {club.name} has been received.\n"
             f"Current status: {application.status}\n"
             f"We will email you when the club coordinator reviews your application.\n"
         ),
     )
+    db.session.commit()
 
     return jsonify(
         {
             "message": "Application submitted successfully",
             "application": application.to_dict(include_reviews=True),
+            "routing_group": routing_group,
+            "leader_email": leader_email,
             "leader_email_sent": leader_email_sent,
             "leader_email_status": leader_email_status,
             "student_email_sent": student_email_sent,
+            "student_email_status": student_email_status,
         }
     ), 201
 

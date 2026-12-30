@@ -1211,3 +1211,107 @@ def test_category_first_routing_and_outbox_retry_workflow(app, client, seeded_en
     finally:
         for k, v in orig.items():
             app.config[k] = v
+
+
+def test_google_login_login_email_and_default_coordinator_fallback(app, client, monkeypatch):
+    from app.routes import auth as auth_routes
+
+    # 1) Unconfigured Google Sign-In returns clear 503 and auth/config reports disabled
+    orig_gid = app.config.get("GOOGLE_CLIENT_ID")
+    orig_default_coord = app.config.get("DEFAULT_COORDINATOR_EMAIL")
+    try:
+        app.config["GOOGLE_CLIENT_ID"] = ""
+        cfg_res = client.get("/api/auth/config")
+        assert cfg_res.status_code == 200
+        assert cfg_res.get_json()["google_enabled"] is False
+
+        unconf_res = client.post("/api/auth/google", json={"credential": "fake-token"})
+        assert unconf_res.status_code == 503
+        assert unconf_res.get_json()["code"] == "GOOGLE_NOT_CONFIGURED"
+
+        # 2) Configured Google Sign-In auto-creates student, sends welcome email + in-app notification
+        app.config["GOOGLE_CLIENT_ID"] = "test-google-client-id.apps.googleusercontent.com"
+        app.config["SENT_TEST_EMAILS"] = []
+
+        monkeypatch.setattr(
+            auth_routes,
+            "_verify_google_id_token",
+            lambda _cred, _cid: {
+                "iss": "https://accounts.google.com",
+                "email": "google.student@college.edu",
+                "email_verified": True,
+                "name": "Google Student",
+                "picture": "https://lh3.googleusercontent.com/avatar.png",
+            },
+        )
+        cfg_on = client.get("/api/auth/config")
+        assert cfg_on.status_code == 200
+        assert cfg_on.get_json()["google_enabled"] is True
+
+        g_signup = client.post("/api/auth/google", json={"credential": "valid-id-token"})
+        assert g_signup.status_code == 201
+        g_data = g_signup.get_json()
+        assert g_data["is_new_user"] is True
+        assert g_data["welcome_email_sent"] is True
+        assert any(m["to"] == "google.student@college.edu" and "Welcome" in m["subject"] for m in app.config["SENT_TEST_EMAILS"])
+
+        notifs = client.get("/api/notifications", headers=_auth_header(g_data["access_token"]))
+        assert notifs.status_code == 200
+        assert notifs.get_json()["unread_count"] >= 1
+
+        # 3) Returning Google login sends login notification email
+        app.config["SENT_TEST_EMAILS"] = []
+        g_login = client.post("/api/auth/google", json={"credential": "valid-id-token"})
+        assert g_login.status_code == 200
+        assert g_login.get_json()["is_new_user"] is False
+        assert g_login.get_json()["login_email_sent"] is True
+        assert any(m["to"] == "google.student@college.edu" and "New Login" in m["subject"] for m in app.config["SENT_TEST_EMAILS"])
+
+        # 4) Unverified Google email is rejected with 403
+        monkeypatch.setattr(
+            auth_routes,
+            "_verify_google_id_token",
+            lambda _cred, _cid: {
+                "iss": "https://accounts.google.com",
+                "email": "unverified@college.edu",
+                "email_verified": False,
+                "name": "No Verify",
+            },
+        )
+        bad_g = client.post("/api/auth/google", json={"credential": "unverified-token"})
+        assert bad_g.status_code == 403
+
+        # 5) DEFAULT_COORDINATOR_EMAIL routes unmapped club categories (e.g. Photography) cleanly
+        app.config["DEFAULT_COORDINATOR_EMAIL"] = "default.coord@college.edu"
+        from app.cli import seed_catalog_data
+        from app.models import Club, ClubPosition
+
+        with app.app_context():
+            seed_catalog_data()
+            photo_club = Club.query.filter_by(category="Photography").first()
+            assert photo_club is not None
+            pos = ClubPosition.query.filter_by(club_id=photo_club.id).first()
+            assert pos is not None
+            pos_id = pos.id
+
+        app.config["SENT_TEST_EMAILS"] = []
+        apply_res = client.post(
+            "/api/applications",
+            headers=_auth_header(g_data["access_token"]),
+            json={
+                "position_id": pos_id,
+                "short_introduction": "I love street photography and campus coverage.",
+            },
+        )
+        assert apply_res.status_code == 201
+        a_json = apply_res.get_json()
+        assert a_json["leader_email"] == "default.coord@college.edu"
+        assert a_json["leader_email_sent"] is True
+        assert a_json["student_email_sent"] is True
+        assert a_json["routing_group"] == "default_coordinator"
+        rcpts = {m["to"] for m in app.config["SENT_TEST_EMAILS"]}
+        assert "default.coord@college.edu" in rcpts
+        assert "google.student@college.edu" in rcpts
+    finally:
+        app.config["GOOGLE_CLIENT_ID"] = orig_gid
+        app.config["DEFAULT_COORDINATOR_EMAIL"] = orig_default_coord

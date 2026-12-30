@@ -91,20 +91,27 @@ export default function PublicClubDetailPage() {
     setSubmitMsg(null);
     setSubmitting(true);
     try {
-      const res = await api.post<{ leader_email_sent?: boolean; leader_email_status?: string }>(
-        '/applications',
-        {
-          position_id: applyPosition.id,
-          short_introduction: intro,
-          portfolio_link: portfolioLink || undefined,
-          certificate_ids: selectedCertIds,
-        }
-      );
-      const emailNote = res.data.leader_email_sent
-        ? ' Notification email sent to the club coordinator.'
-        : res.data.leader_email_status
-        ? ` (Note: ${res.data.leader_email_status})`
-        : '';
+      const res = await api.post<{
+        leader_email_sent?: boolean;
+        leader_email_status?: string;
+        student_email_sent?: boolean;
+        student_email_status?: string;
+      }>('/applications', {
+        position_id: applyPosition.id,
+        short_introduction: intro,
+        portfolio_link: portfolioLink || undefined,
+        certificate_ids: selectedCertIds,
+      });
+      const notes: string[] = [];
+      if (res.data.student_email_sent) {
+        notes.push('Confirmation email sent to you.');
+      }
+      if (res.data.leader_email_sent) {
+        notes.push('Notification email sent to the club coordinator.');
+      } else if (res.data.leader_email_status) {
+        notes.push(`Note: ${res.data.leader_email_status}`);
+      }
+      const emailNote = notes.length > 0 ? ` ${notes.join(' ')}` : '';
       invalidateApiCache();
       setSubmitMsg({
         type: 'ok',

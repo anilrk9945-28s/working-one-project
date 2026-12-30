@@ -385,6 +385,20 @@ def resolve_coordinator_email(
                     f"Routed to {c.category} club head ({c.club_head.user.email})",
                 )
 
+    raw_default = (
+        current_app.config.get("DEFAULT_COORDINATOR_EMAIL")
+        or os.getenv("DEFAULT_COORDINATOR_EMAIL")
+        or ""
+    ).strip()
+    if raw_default and not _is_placeholder(raw_default):
+        norm_default, default_err = validate_recipient_email(raw_default)
+        if not default_err and norm_default:
+            return (
+                norm_default,
+                "default_coordinator",
+                f"Routed to Default Coordinator ({norm_default})",
+            )
+
     return (
         None,
         "unconfigured",

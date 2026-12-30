@@ -250,6 +250,10 @@ class Config:
     MAIL_FROM = _clean_env("MAIL_FROM", "") or _clean_env("MAIL_DEFAULT_SENDER", "")
     MAIL_DEFAULT_SENDER = MAIL_FROM
     MAIL_TEST_MODE = parse_bool(_clean_env("MAIL_TEST_MODE", "false"), default=False)
+    DEFAULT_COORDINATOR_EMAIL = _clean_env("DEFAULT_COORDINATOR_EMAIL", "")
+
+    # Google Sign-In (OAuth 2.0 Web Client ID)
+    GOOGLE_CLIENT_ID = _clean_env("GOOGLE_CLIENT_ID", "")
 
     PROPAGATE_EXCEPTIONS = False
 

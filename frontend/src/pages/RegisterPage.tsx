@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import GoogleSignInButton from '../components/GoogleSignInButton';
+import { getHomeRouteForRole } from '../components/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 
@@ -23,7 +25,7 @@ const DEPARTMENTS = [
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate'];
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -199,6 +201,22 @@ export default function RegisterPage() {
             <UserPlus className="w-4 h-4" />
             <span>{loading ? 'Creating Account...' : 'Create Student Account'}</span>
           </button>
+
+          <GoogleSignInButton
+            text="continue_with"
+            disabled={loading}
+            onError={(msg) => setError(msg)}
+            onCredential={async (credential) => {
+              setError(null);
+              setLoading(true);
+              try {
+                const { user } = await loginWithGoogle(credential);
+                navigate(getHomeRouteForRole(user.role), { replace: true });
+              } finally {
+                setLoading(false);
+              }
+            }}
+          />
 
           <p className="text-center text-xs text-[#B0B0B0]">
             Already have an account?{' '}

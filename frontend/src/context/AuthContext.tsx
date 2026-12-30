@@ -7,6 +7,7 @@ interface AuthContextValue {
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
+  loginWithGoogle: (credential: string) => Promise<{ user: User; isNewUser: boolean }>;
   register: (payload: {
     full_name: string;
     email: string;
@@ -62,6 +63,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.data.user;
   };
 
+  const loginWithGoogle = async (
+    credential: string
+  ): Promise<{ user: User; isNewUser: boolean }> => {
+    const res = await api.post<{
+      access_token: string;
+      user: User;
+      is_new_user?: boolean;
+    }>('/auth/google', { credential });
+    localStorage.setItem('cc_token', res.data.access_token);
+    setToken(res.data.access_token);
+    setUser(res.data.user);
+    return { user: res.data.user, isNewUser: Boolean(res.data.is_new_user) };
+  };
+
   const register = async (payload: {
     full_name: string;
     email: string;
@@ -94,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, refreshUser }}
+      value={{ user, token, loading, login, loginWithGoogle, register, logout, refreshUser }}
     >
       {children}
     </AuthContext.Provider>
